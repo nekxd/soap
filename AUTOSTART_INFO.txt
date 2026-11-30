@@ -15,7 +15,7 @@
 # - Brave Search (независимый поисковик)
 # - DuckDuckGo HTML
 # - mwmbl.org (независимый индекс)
-# - ru.wikipedia.org (всегда доступна из РФ)
+# - r.jina.ai (резервный reader API)
 #
 # Для ручного запуска используй: start_search_server.bat
 # Для остановки: taskkill /f /im node.exe /im cloudpub.exe

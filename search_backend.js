@@ -8,7 +8,7 @@
  *   3. Brave Search (HTML)     — независимый поисковик
  *   4. DuckDuckGo html         — запасной
  *   5. mwmbl.org (JSON API)    — независимый индекс
- *   6. ru.wikipedia.org (API)  — гарантированно доступна из РФ
+ *   6. r.jina.ai (reader API)  — последний резерв
  *
  * Отдаёт JSON или JSONP (?callback=fn) — JSONP нужен старым устройствам
  * (Android 1.6–4.3, Symbian, Opera Mini), у которых нет CORS/fetch.
@@ -425,6 +425,57 @@ async function mwmblSearch(q, page) {
   return dedupe(all).slice((page - 1) * 10, page * 10);
 }
 
+/* ===================== JINA READER ===================== */
+async function jinaSearch(q, page) {
+  const eq = encodeURIComponent(q);
+  // Используем Jina Reader для получения поисковых результатов
+  const url = 'https://r.jina.ai/https://www.google.com/search?q=' + eq + '&start=' + ((page - 1) * 10);
+  
+  try {
+    const r = await fetchText(url, { 
+      timeout: 11000,
+      headers: { 
+        'Accept': 'text/plain',
+        'X-Return-Format': 'text'
+      }
+    });
+    
+    // Парсим текстовый вывод Jina Reader
+    const lines = r.body.split('\n').filter(l => l.trim());
+    const out = [];
+    
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      
+      // Ищем строки с URL (обычно в квадратных скобках или после "Link:")
+      const urlMatch = line.match(/https?:\/\/[^\s\]]+/);
+      if (!urlMatch) continue;
+      
+      const url = urlMatch[0];
+      if (url.includes('google.com/search') || url.includes('google.com/url')) continue;
+      
+      // Заголовок — строка перед URL или сам текст
+      let title = line.replace(/https?:\/\/[^\s\]]+/g, '').trim();
+      if (!title && i > 0) title = lines[i - 1].trim();
+      if (!title) title = url;
+      
+      // Сниппет — следующая строка
+      const snippet = i + 1 < lines.length ? lines[i + 1] : '';
+      
+      out.push({
+        title: plainText(title).slice(0, 200) || url,
+        url: url,
+        displayUrl: displayUrlOf(url, ''),
+        snippet: escapeHtml(plainText(snippet)).slice(0, 400)
+      });
+    }
+    
+    return dedupe(out).slice(0, 10);
+  } catch (e) {
+    return [];
+  }
+}
+
 /* ===================== WIKIPEDIA ===================== */
 async function wikiSearch(q, page) {
   const u = 'https://ru.wikipedia.org/w/api.php?action=query&list=search&format=json&formatversion=2&srlimit=10&sroffset=' +
@@ -493,8 +544,9 @@ async function search(query, page) {
   r = await safe(mwmblSearch(query, page));
   if (r.length) return finish(r, 'mwmbl');
   
-  r = await safe(wikiSearch(query, page));
-  return finish(r, r.length ? 'wikipedia' : 'none');
+  // Последний резерв — Jina Reader
+  r = await safe(jinaSearch(query, page));
+  return finish(r, r.length ? 'jina' : 'none');
 }
 
 /* ===================== HTTP API ===================== */

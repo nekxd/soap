@@ -10,7 +10,7 @@ echo.
 echo Backend: http://localhost:8090
 echo.
 echo Search sources: Google, Bing, Brave Search,
-echo                DuckDuckGo, mwmbl, Wikipedia
+echo                DuckDuckGo, mwmbl, r.jina.ai
 echo.
 echo Public URLs (working in Russia):
 echo  1. CloudPub:     https://comely-profound-jennet.cloudpub.ru
@@ -34,7 +34,7 @@ echo.
 echo ====================================
 echo All services started!
 echo Search randomly uses CloudPub or LocalTunnel
-echo Sources: Google, Bing, Brave, DDG, mwmbl, Wiki
+echo Sources: Google, Bing, Brave, DDG, mwmbl, Jina
 echo ====================================
 echo.
 
