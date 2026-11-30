@@ -568,17 +568,17 @@ async function search(query, page) {
     return v;
   }
 
-  // Пробуем Bing первым (быстрый и стабильный)
-  const bing = safe(bingSearch(query, page));
-  let r = await Promise.race([bing, delay(2500).then(() => null)]);
-  if (r && r.length) return finish(r, 'bing');
+  // Пробуем DDG Lite первым (быстрый и без порно)
+  const ddgLite = safe(ddgLiteSearch(query, page));
+  let r = await Promise.race([ddgLite, delay(2500).then(() => null)]);
+  if (r && r.length) return finish(r, 'duckduckgo-lite');
   
-  r = await bing;
-  if (r.length) return finish(r, 'bing');
-  
-  // DDG Lite как основной запасной
-  r = await safe(ddgLiteSearch(query, page));
+  r = await ddgLite;
   if (r.length) return finish(r, 'duckduckgo-lite');
+  
+  // Bing как запасной
+  r = await safe(bingSearch(query, page));
+  if (r.length) return finish(r, 'bing');
   
   // DDG HTML как еще один запасной
   r = await safe(ddgSearch(query, page));
