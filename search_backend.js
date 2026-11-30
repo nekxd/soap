@@ -3,13 +3,8 @@
  * soap search backend — поиск по интернету без сторонних прокси (без Jina и mail.ru).
  *
  * Источники по приоритету (каждый скрапится напрямую):
- *   1. Google (HTML)           — основной поисковик
- *   2. Bing (HTML)             — русская выдача
- *   3. Brave Search (HTML)     — независимый поисковик
- *   4. DuckDuckGo html         — запасной
- *   5. DuckDuckGo Lite         — упрощённая версия DDG
- *   6. mwmbl.org (JSON API)    — независимый индекс
- *   7. r.jina.ai (reader API)  — последний резерв
+ *   1. Bing (HTML)             — основной, быстрый и стабильный
+ *   2. DuckDuckGo Lite         — упрощённая версия DDG, запасной вариант
  *
  * Отдаёт JSON или JSONP (?callback=fn) — JSONP нужен старым устройствам
  * (Android 1.6–4.3, Symbian, Opera Mini), у которых нет CORS/fetch.
@@ -571,39 +566,20 @@ async function search(query, page) {
     return v;
   }
 
-  // Пробуем Google первым
-  const google = safe(googleSearch(query, page));
-  let r = await Promise.race([google, delay(2500).then(() => null)]);
-  if (r && r.length) return finish(r, 'google');
-
-  // Параллельно запускаем Bing и Brave
+  // Пробуем Bing первым (быстрый и стабильный)
   const bing = safe(bingSearch(query, page));
-  const brave = safe(braveSearch(query, page));
-  
-  r = await google;
-  if (r.length) return finish(r, 'google');
+  let r = await Promise.race([bing, delay(2500).then(() => null)]);
+  if (r && r.length) return finish(r, 'bing');
   
   r = await bing;
   if (r.length) return finish(r, 'bing');
   
-  r = await brave;
-  if (r.length) return finish(r, 'brave');
-  
-  // Запасные варианты
-  const ddg = safe(ddgSearch(query, page));
-  r = await ddg;
-  if (r.length) return finish(r, 'duckduckgo');
-  
-  // DDG Lite как запасной вариант
+  // DDG Lite как основной запасной
   r = await safe(ddgLiteSearch(query, page));
   if (r.length) return finish(r, 'duckduckgo-lite');
   
-  r = await safe(mwmblSearch(query, page));
-  if (r.length) return finish(r, 'mwmbl');
-  
-  // Последний резерв — Jina Reader
-  r = await safe(jinaSearch(query, page));
-  return finish(r, r.length ? 'jina' : 'none');
+  // Последний резерв
+  return finish([], 'none');
 }
 
 /* ===================== HTTP API ===================== */
