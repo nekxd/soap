@@ -13,7 +13,6 @@
  * Работает по обычному HTTP, внешних npm-пакетов не требует.
  *
  * Запуск отдельно:  node search_backend.js [порт]     (по умолчанию 8090)
- * Подключён и в chat_server.js как /api/search.
  */
 'use strict';
 
