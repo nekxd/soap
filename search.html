@@ -540,8 +540,8 @@ var OLD_DEVICE = /Opera Mini|Opera Mobi|Opera Tablet|Symbian|SymbianOS|Series60|
 /* Адреса поисковых бэкендов (node search_backend.js) — выбирается случайный рабочий.
    Пусто — используется встроенная цепочка через Jina/DuckDuckGo. */
 var SEARCH_APIS = [
+  'https://soap-5uqz.onrender.com',
   'https://comely-profound-jennet.cloudpub.ru'
-  // Добавь сюда VPS после деплоя: 'http://YOUR_VPS_IP:8090'
   // LocalTunnel нестабилен, добавляй только проверенные URL
 ];
 var SEARCH_API = SEARCH_APIS[Math.floor(Math.random() * SEARCH_APIS.length)];

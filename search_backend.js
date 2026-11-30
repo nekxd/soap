@@ -7,8 +7,9 @@
  *   2. Bing (HTML)             — русская выдача
  *   3. Brave Search (HTML)     — независимый поисковик
  *   4. DuckDuckGo html         — запасной
- *   5. mwmbl.org (JSON API)    — независимый индекс
- *   6. r.jina.ai (reader API)  — последний резерв
+ *   5. DuckDuckGo Lite         — упрощённая версия DDG
+ *   6. mwmbl.org (JSON API)    — независимый индекс
+ *   7. r.jina.ai (reader API)  — последний резерв
  *
  * Отдаёт JSON или JSONP (?callback=fn) — JSONP нужен старым устройствам
  * (Android 1.6–4.3, Symbian, Opera Mini), у которых нет CORS/fetch.
@@ -402,6 +403,58 @@ async function ddgSearch(q, page) {
   return parseDdg(r.body);
 }
 
+/* ===================== DUCKDUCKGO LITE ===================== */
+function parseDdgLite(html) {
+  const out = [];
+  html = String(html || '');
+  
+  // DDG Lite использует простую разметку с таблицами
+  // Результаты находятся в <tr> с классом "result-link"
+  const linkRe = /<a[^>]*class="[^"]*result-link[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  
+  while ((m = linkRe.exec(html)) !== null) {
+    let url = m[1];
+    const title = plainText(m[2]);
+    
+    if (!title) continue;
+    
+    // Декодируем DDG redirect URL
+    url = resolveDdgHref(url);
+    if (!/^https?:\/\//i.test(url) || url.includes('duckduckgo.com')) continue;
+    
+    // Находим сниппет — он идёт после ссылки в той же строке таблицы
+    const idx = m.index + m[0].length;
+    const nextTr = html.indexOf('<tr', idx);
+    const chunk = html.slice(idx, nextTr > 0 ? nextTr : idx + 500);
+    
+    const snippetMatch = chunk.match(/<td[^>]*class="[^"]*result-snippet[^"]*"[^>]*>([\s\S]*?)<\/td>/i);
+    
+    out.push({
+      title: title,
+      url: url,
+      displayUrl: displayUrlOf(url, ''),
+      snippet: snippetHtml(snippetMatch ? snippetMatch[1] : '')
+    });
+  }
+  
+  return dedupe(out);
+}
+
+async function ddgLiteSearch(q, page) {
+  const off = (page - 1) * 30;
+  const body = 'q=' + encodeURIComponent(q) + '&kl=ru-ru' + (off ? '&s=' + off : '');
+  const r = await fetchText('https://lite.duckduckgo.com/lite/', {
+    body: body,
+    timeout: 6000,
+    headers: { 
+      'Content-Type': 'application/x-www-form-urlencoded', 
+      'Referer': 'https://lite.duckduckgo.com/lite/'
+    }
+  });
+  return parseDdgLite(r.body);
+}
+
 /* ===================== MWMBL ===================== */
 async function mwmblSearch(q, page) {
   const r = await fetchText('https://mwmbl.org/api/v1/search/?s=' + encodeURIComponent(q), { timeout: 7000 });
@@ -541,6 +594,10 @@ async function search(query, page) {
   r = await ddg;
   if (r.length) return finish(r, 'duckduckgo');
   
+  // DDG Lite как запасной вариант
+  r = await safe(ddgLiteSearch(query, page));
+  if (r.length) return finish(r, 'duckduckgo-lite');
+  
   r = await safe(mwmblSearch(query, page));
   if (r.length) return finish(r, 'mwmbl');
   
@@ -613,7 +670,8 @@ module.exports = {
   handleSearchRequest: handleSearchRequest,
   startServer: startServer,
   parseBing: parseBing,
-  parseDdg: parseDdg
+  parseDdg: parseDdg,
+  parseDdgLite: parseDdgLite
 };
 
 if (require.main === module) {
