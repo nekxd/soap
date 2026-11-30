@@ -4,7 +4,9 @@
  *
  * Источники по приоритету (каждый скрапится напрямую):
  *   1. Bing (HTML)             — основной, быстрый и стабильный
- *   2. DuckDuckGo Lite         — упрощённая версия DDG, запасной вариант
+ *   2. DuckDuckGo Lite         — упрощённая версия DDG
+ *   3. DuckDuckGo HTML         — стандартная версия DDG
+ *   4. r.jina.ai (reader API)  — последний резерв через прокси
  *
  * Отдаёт JSON или JSONP (?callback=fn) — JSONP нужен старым устройствам
  * (Android 1.6–4.3, Symbian, Opera Mini), у которых нет CORS/fetch.
@@ -578,8 +580,13 @@ async function search(query, page) {
   r = await safe(ddgLiteSearch(query, page));
   if (r.length) return finish(r, 'duckduckgo-lite');
   
-  // Последний резерв
-  return finish([], 'none');
+  // DDG HTML как еще один запасной
+  r = await safe(ddgSearch(query, page));
+  if (r.length) return finish(r, 'duckduckgo');
+  
+  // Последний резерв — Jina Reader
+  r = await safe(jinaSearch(query, page));
+  return finish(r, r.length ? 'jina' : 'none');
 }
 
 /* ===================== HTTP API ===================== */
