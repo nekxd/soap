@@ -3,10 +3,12 @@
  * soap search backend — поиск по интернету без сторонних прокси (без Jina и mail.ru).
  *
  * Источники по приоритету (каждый скрапится напрямую):
- *   1. Bing (HTML)             — основной, русская выдача
- *   2. DuckDuckGo html         — запасной
- *   3. mwmbl.org (JSON API)    — независимый индекс
- *   4. ru.wikipedia.org (API)  — гарантированно доступна из РФ
+ *   1. Google (HTML)           — основной поисковик
+ *   2. Bing (HTML)             — русская выдача
+ *   3. Brave Search (HTML)     — независимый поисковик
+ *   4. DuckDuckGo html         — запасной
+ *   5. mwmbl.org (JSON API)    — независимый индекс
+ *   6. ru.wikipedia.org (API)  — гарантированно доступна из РФ
  *
  * Отдаёт JSON или JSONP (?callback=fn) — JSONP нужен старым устройствам
  * (Android 1.6–4.3, Symbian, Opera Mini), у которых нет CORS/fetch.
@@ -142,6 +144,152 @@ function dedupe(items) {
     if (!seen[key]) { seen[key] = 1; out.push(it); }
   }
   return out;
+}
+
+/* ===================== GOOGLE ===================== */
+function parseGoogle(html) {
+  const out = [];
+  html = String(html || '');
+  
+  // Парсинг основных результатов поиска Google
+  const divRe = /<div[^>]*class="[^"]*g[^"]*"[^>]*>/g;
+  const starts = [];
+  let m;
+  while ((m = divRe.exec(html)) !== null) {
+    starts.push({ index: m.index, tagEnd: m.index + m[0].length });
+  }
+  
+  for (let i = 0; i < starts.length; i++) {
+    const s = starts[i];
+    const limit = i + 1 < starts.length ? starts[i + 1].index : html.length;
+    const chunk = html.slice(s.tagEnd, limit);
+    
+    // Находим ссылку
+    const linkMatch = chunk.match(/<a[^>]*href="([^"]+)"[^>]*>/);
+    if (!linkMatch) continue;
+    
+    let url = linkMatch[1];
+    // Декодируем Google URL
+    if (url.includes('/url?')) {
+      const urlMatch = url.match(/[?&]q=([^&]+)/);
+      if (urlMatch) {
+        try { url = decodeURIComponent(urlMatch[1]); } catch (e) {}
+      }
+    }
+    
+    if (!/^https?:\/\//i.test(url) || url.includes('google.com/search') || url.includes('google.com/url')) continue;
+    
+    // Находим заголовок
+    const titleMatch = chunk.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i);
+    if (!titleMatch) continue;
+    const title = plainText(titleMatch[1]);
+    if (!title) continue;
+    
+    // Находим сниппет
+    const snippetMatch = chunk.match(/<div[^>]*class="[^"]*VwiC3b[^"]*"[^>]*>([\s\S]*?)<\/div>/i) ||
+                         chunk.match(/<span[^>]*class="[^"]*st[^"]*"[^>]*>([\s\S]*?)<\/span>/i);
+    
+    // Находим отображаемый URL
+    const citeMatch = chunk.match(/<cite[^>]*>([\s\S]*?)<\/cite>/i);
+    
+    out.push({
+      title: title,
+      url: url,
+      displayUrl: displayUrlOf(url, citeMatch ? citeMatch[1] : ''),
+      snippet: snippetHtml(snippetMatch ? snippetMatch[1] : '')
+    });
+  }
+  
+  return dedupe(out);
+}
+
+async function googleSearch(q, page) {
+  const start = (page - 1) * 10;
+  const eq = encodeURIComponent(q);
+  const urls = [
+    'https://www.google.com/search?q=' + eq + '&lr=lang_ru&hl=ru&num=10&start=' + start,
+    'https://www.google.com/search?q=' + eq + '&num=10&start=' + start,
+    'https://www.google.ru/search?q=' + eq + '&num=10&start=' + start
+  ];
+  
+  for (const u of urls) {
+    try {
+      const r = await fetchText(u, { 
+        timeout: 6000,
+        headers: { 
+          'Accept-Language': 'ru-RU,ru;q=0.9,en;q=0.8',
+          'Accept': 'text/html,application/xhtml+xml'
+        }
+      });
+      const items = parseGoogle(r.body);
+      if (items.length) return items;
+    } catch (e) {}
+  }
+  return [];
+}
+
+/* ===================== BRAVE SEARCH ===================== */
+function parseBrave(html) {
+  const out = [];
+  html = String(html || '');
+  
+  // Brave использует класс "snippet" для результатов
+  const divRe = /<div[^>]*class="[^"]*snippet[^"]*"[^>]*>/g;
+  const starts = [];
+  let m;
+  while ((m = divRe.exec(html)) !== null) {
+    starts.push({ index: m.index, tagEnd: m.index + m[0].length });
+  }
+  
+  for (let i = 0; i < starts.length; i++) {
+    const s = starts[i];
+    const limit = i + 1 < starts.length ? starts[i + 1].index : html.length;
+    const chunk = html.slice(s.tagEnd, limit);
+    
+    // Находим основную ссылку
+    const linkMatch = chunk.match(/<a[^>]*class="[^"]*result-header[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+    if (!linkMatch) continue;
+    
+    const url = decodeEntities(linkMatch[1]);
+    if (!/^https?:\/\//i.test(url) || url.includes('search.brave.com')) continue;
+    
+    const title = plainText(linkMatch[2]);
+    if (!title) continue;
+    
+    // Находим описание
+    const descMatch = chunk.match(/<p[^>]*class="[^"]*snippet-description[^"]*"[^>]*>([\s\S]*?)<\/p>/i);
+    
+    // Находим URL для отображения
+    const citeMatch = chunk.match(/<cite[^>]*>([\s\S]*?)<\/cite>/i);
+    
+    out.push({
+      title: title,
+      url: url,
+      displayUrl: displayUrlOf(url, citeMatch ? citeMatch[1] : ''),
+      snippet: snippetHtml(descMatch ? descMatch[1] : '')
+    });
+  }
+  
+  return dedupe(out);
+}
+
+async function braveSearch(q, page) {
+  const offset = (page - 1) * 10;
+  const eq = encodeURIComponent(q);
+  const url = 'https://search.brave.com/search?q=' + eq + '&offset=' + offset;
+  
+  try {
+    const r = await fetchText(url, { 
+      timeout: 6000,
+      headers: { 
+        'Accept-Language': 'ru-RU,ru;q=0.9',
+        'Accept': 'text/html'
+      }
+    });
+    return parseBrave(r.body);
+  } catch (e) {
+    return [];
+  }
 }
 
 /* ===================== BING ===================== */
@@ -319,17 +467,32 @@ async function search(query, page) {
     return v;
   }
 
-  const bing = safe(bingSearch(query, page));
-  let r = await Promise.race([bing, delay(2500).then(() => null)]);
-  if (r && r.length) return finish(r, 'bing');
+  // Пробуем Google первым
+  const google = safe(googleSearch(query, page));
+  let r = await Promise.race([google, delay(2500).then(() => null)]);
+  if (r && r.length) return finish(r, 'google');
 
-  const ddg = safe(ddgSearch(query, page));
+  // Параллельно запускаем Bing и Brave
+  const bing = safe(bingSearch(query, page));
+  const brave = safe(braveSearch(query, page));
+  
+  r = await google;
+  if (r.length) return finish(r, 'google');
+  
   r = await bing;
   if (r.length) return finish(r, 'bing');
+  
+  r = await brave;
+  if (r.length) return finish(r, 'brave');
+  
+  // Запасные варианты
+  const ddg = safe(ddgSearch(query, page));
   r = await ddg;
   if (r.length) return finish(r, 'duckduckgo');
+  
   r = await safe(mwmblSearch(query, page));
   if (r.length) return finish(r, 'mwmbl');
+  
   r = await safe(wikiSearch(query, page));
   return finish(r, r.length ? 'wikipedia' : 'none');
 }

@@ -9,9 +9,12 @@ echo ====================================
 echo.
 echo Backend: http://localhost:8090
 echo.
+echo Search sources: Google, Bing, Brave Search,
+echo                DuckDuckGo, mwmbl, Wikipedia
+echo.
 echo Public URLs (working in Russia):
 echo  1. CloudPub:     https://comely-profound-jennet.cloudpub.ru
-echo  2. LocalTunnel:  https://rare-rings-fix.loca.lt
+echo  2. LocalTunnel:  https://eager-sloths-exist.loca.lt
 echo.
 
 cd /d C:\Users\yandhiev\mailru-2010
@@ -31,6 +34,7 @@ echo.
 echo ====================================
 echo All services started!
 echo Search randomly uses CloudPub or LocalTunnel
+echo Sources: Google, Bing, Brave, DDG, mwmbl, Wiki
 echo ====================================
 echo.
 

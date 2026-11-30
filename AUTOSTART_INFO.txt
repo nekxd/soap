@@ -9,5 +9,13 @@
 # 2. CloudPub tunnel (comely-profound-jennet.cloudpub.ru)
 # 3. LocalTunnel (случайный URL *.loca.lt)
 #
+# ИСТОЧНИКИ ПОИСКА:
+# - Google (основной)
+# - Bing (русская выдача)
+# - Brave Search (независимый поисковик)
+# - DuckDuckGo HTML
+# - mwmbl.org (независимый индекс)
+# - ru.wikipedia.org (всегда доступна из РФ)
+#
 # Для ручного запуска используй: start_search_server.bat
 # Для остановки: taskkill /f /im node.exe /im cloudpub.exe
