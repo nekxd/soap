@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title SOAP Search Backend + Multiple Tunnels
+title SOAP Search Backend + Tunnels
 color 0A
 
 echo ====================================
@@ -9,33 +9,36 @@ echo ====================================
 echo.
 echo Backend: http://localhost:8090
 echo.
-echo Search sources: Google, Bing, Brave Search,
-echo                DuckDuckGo, mwmbl, r.jina.ai
+echo Search sources: Google, Bing, Brave,
+echo                DDG, mwmbl, r.jina.ai
 echo.
-echo Public URLs (working in Russia):
-echo  1. CloudPub:     https://comely-profound-jennet.cloudpub.ru
-echo  2. LocalTunnel:  https://eager-sloths-exist.loca.lt
+echo Active tunnel: CloudPub
+echo  - https://comely-profound-jennet.cloudpub.ru
+echo.
+echo Note: SSH tunnels (Serveo, localhost.run, Pinggy)
+echo       unreliable from Russia - use VPS instead!
+echo.
+echo See VPS_DEPLOY_TUTORIAL.md for Oracle Cloud setup.
 echo.
 
 cd /d C:\Users\yandhiev\mailru-2010
 
-echo [1/3] Starting Node.js backend on port 8090...
+echo [1/2] Starting Node.js backend on port 8090...
 start "SOAP Backend" /min cmd /c "node search_backend.js 8090"
 timeout /t 2 /nobreak >nul
 
-echo [2/3] Starting CloudPub tunnel (serversoap)...
+echo [2/2] Starting CloudPub tunnel...
 start "CloudPub" /min cmd /c "cd /d C:\Users\yandhiev\mailru-2010 && ^"C:\Program Files\cloudpub\cloudpub.exe^" run"
-timeout /t 1 /nobreak >nul
-
-echo [3/3] Starting LocalTunnel...
-start "LocalTunnel" /min cmd /c "cd /d C:\Users\yandhiev\mailru-2010 && lt --port 8090"
 
 echo.
 echo ====================================
-echo All services started!
-echo Search randomly uses CloudPub or LocalTunnel
+echo Services started!
+echo CloudPub: https://comely-profound-jennet.cloudpub.ru
 echo Sources: Google, Bing, Brave, DDG, mwmbl, Jina
 echo ====================================
+echo.
+echo For stable 24/7 access deploy to VPS:
+echo See VPS_DEPLOY_TUTORIAL.md
 echo.
 
 pause

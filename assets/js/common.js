@@ -261,14 +261,6 @@
       img: 'assets/img/banners/oldmarket.png',
       remoteImg: 'assets/img/banners/oldmarket.png',
       url: 'https://oldmarket.xyz/'
-    },
-    {
-      title: 'LegacyVK — ретро-соцсеть',
-      img: 'assets/img/banners/legacyvk.png',
-      remoteImg: 'assets/img/banners/legacyvk.png',
-      url: 'https://legacyvk.cloudpub.ru/',
-      w: 200,
-      h: 200
     }
   ];
 
@@ -285,7 +277,7 @@
       var fallbackAttr = (b.remoteImg && b.remoteImg !== b.img)
         ? 'onerror="if(this.src!=\'' + b.remoteImg + '\'){this.src=\'' + b.remoteImg + '\';}else{this.onerror=null;}" '
         : 'onerror="this.onerror=null;" ';
-      var w = b.w || 300, h = b.h || 259;
+      var w = b.w || 240, h = b.h || 207;
       var html = '<a href="' + b.url + '" target="_blank" title="' + esc(b.title) + '">' +
         '<img src="' + b.img + '" width="' + w + '" height="' + h + '" border="0" alt="' + esc(b.title) + '" style="width:' + (b.w ? w + 'px' : '100%') + '; max-width:100%; height:auto; border-radius:4px; display:block; margin:0 auto;" ' +
         fallbackAttr + '/></a>';
