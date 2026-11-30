@@ -385,19 +385,10 @@ function handleRequest(req, res) {
 
   // --- API: Web Search Proxy ---
   if (pathname === '/api/search') {
-    const q = parsedUrl.query.q || '';
-    const page = parseInt(parsedUrl.query.page || '1', 10) || 1;
-    if (!q) {
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-      res.end(JSON.stringify({ results: [] }));
-      return;
-    }
-    executeBackendSearch(q, page, (err, results) => {
-      res.writeHead(200, {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Access-Control-Allow-Origin': '*'
-      });
-      res.end(JSON.stringify({ results: results || [] }));
+    require('./search_backend').handleSearchRequest(req, res, {
+      q: parsedUrl.query.q,
+      page: parsedUrl.query.page,
+      callback: parsedUrl.query.callback
     });
     return;
   }
