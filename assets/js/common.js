@@ -279,7 +279,7 @@
         : 'onerror="this.onerror=null;" ';
       var w = b.w || 240, h = b.h || 207;
       var html = '<a href="' + b.url + '" target="_blank" title="' + esc(b.title) + '">' +
-        '<img src="' + b.img + '" width="' + w + '" height="' + h + '" border="0" alt="' + esc(b.title) + '" style="width:' + (b.w ? w + 'px' : '100%') + '; max-width:100%; height:auto; border-radius:4px; display:block; margin:0 auto;" ' +
+        '<img src="' + b.img + '" width="' + w + '" height="' + h + '" border="0" alt="' + esc(b.title) + '" style="width:' + w + 'px; max-width:100%; height:auto; border-radius:4px; display:block; margin:0 auto;" ' +
         fallbackAttr + '/></a>';
       el.innerHTML = html;
     }
