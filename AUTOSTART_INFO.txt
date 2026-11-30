@@ -1,0 +1,13 @@
+# SOAP Search Backend Autostart
+# ==================================
+# Backend запускается автоматически при загрузке Windows
+# через файл в автозагрузке:
+# C:\Users\yandhiev\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\soap_search_backend.bat
+#
+# При старте системы автоматически запускаются:
+# 1. Node.js backend (localhost:8090)
+# 2. CloudPub tunnel (comely-profound-jennet.cloudpub.ru)
+# 3. LocalTunnel (случайный URL *.loca.lt)
+#
+# Для ручного запуска используй: start_search_server.bat
+# Для остановки: taskkill /f /im node.exe /im cloudpub.exe
