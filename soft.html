@@ -84,13 +84,12 @@ a:hover {color: #F26D00;}
 <div class="pg-crumbs"><div class="pg-crumbs-inner"><div class="pg-crumbs-right"><span id="hdrSearch"><input type="text" id="softQ" placeholder="Найти программу…" autocomplete="off" onkeydown="if(event.keyCode===13){event.preventDefault();doSoftSearch();}" /> <button type="button" onclick="doSoftSearch();">Найти</button></span></div><a href="index.html">Главная</a> &raquo; <span>Софт@soap</span></div></div>
 
 <div id="softTabs">
-  <a href="#" id="tabLuna" onclick="return switchStore('luna');">LunaStore (Windows)</a><a href="#" id="tabOld" onclick="return switchStore('oldmarket');">OldMarket (Android)</a><a href="#" id="tabOdd" onclick="return switchStore('oddmarket');">OddMarket (Android)</a>
+  <a href="#" id="tabOld" onclick="return switchStore('oldmarket');">OldMarket (Android)</a><a href="#" id="tabOdd" onclick="return switchStore('oddmarket');">OddMarket (Android)</a>
 </div>
 
 <div id="layout">
   <div id="side">
     <div class="box"><h3>Категории</h3><ul id="catList"><li><a href="#" class="cur">Загрузка…</a></li></ul></div>
-    <div class="box" id="platBox" style="display:none"><h3>Система</h3><ul id="platList"></ul></div>
   </div>
   <div id="main">
     <div id="crumbs"></div>
@@ -120,13 +119,12 @@ a:hover {color: #F26D00;}
 
 <script type="text/javascript">
 var BACKEND = '';
-var STORE = 'luna';
+var STORE = 'oldmarket';
 var PAGE = 1;
 var LIMIT = 12;
 var LAST_Q = '';
 var CAT = '';
-var PLAT = '';
-var CATS = {luna: null, oldmarket: null, oddmarket: null};
+var CATS = {oldmarket: null, oddmarket: null};
 
 var jsonpSeq = 0;
 function jsonp(url, callbackParam, callback, timeoutMs) {
@@ -176,21 +174,17 @@ function getParam(name) {
 }
 
 function storeTitle() {
-  if (STORE === 'oldmarket') return 'OldMarket (Android)';
   if (STORE === 'oddmarket') return 'OddMarket (Android)';
-  return 'LunaStore (Windows)';
+  return 'OldMarket (Android)';
 }
 function sourceNote(store) {
-  if (store === 'oldmarket') return 'Источник: <a href="http://oldmarket.xyz" target="_blank" rel="noopener">OldMarket</a> &mdash; каталог приложений для старых Android.';
   if (store === 'oddmarket') return 'Источник: <a href="https://oddmarket.ct.ws" target="_blank" rel="noopener">OddMarket (oddmarket.ct.ws)</a> &mdash; альтернативный каталог Android-приложений.';
-  return 'Источник: <a href="https://lunastore.app" target="_blank" rel="noopener">LunaStore</a> &mdash; каталог программ и игр для Windows.';
+  return 'Источник: <a href="http://oldmarket.xyz" target="_blank" rel="noopener">OldMarket</a> &mdash; каталог приложений для старых Android.';
 }
 
 function renderSide() {
   var d = CATS[STORE];
   var list = document.getElementById('catList');
-  var plist = document.getElementById('platList');
-  var pbox = document.getElementById('platBox');
   var html = '<li><a href="#" class="' + (CAT === '' ? 'cur' : '') + '" onclick="return setCat(\'\');">Все программы</a></li>';
   var cats = (d && d.categories) || [];
   for (var i = 0; i < cats.length; i++) {
@@ -200,17 +194,6 @@ function renderSide() {
   }
   list.innerHTML = html;
 
-  var plats = (d && d.platforms) || [];
-  if (STORE === 'luna' && plats.length) {
-    var ph = '<li><a href="#" class="' + (PLAT === '' ? 'cur' : '') + '" onclick="return setPlat(\'\');">Любая</a></li>';
-    for (var j = 0; j < plats.length; j++) {
-      ph += '<li><a href="#" class="' + (PLAT === plats[j].code ? 'cur' : '') + '" onclick="return setPlat(\'' + esc(plats[j].code) + '\');">' + esc(plats[j].name) + '</a></li>';
-    }
-    plist.innerHTML = ph;
-    pbox.style.display = 'block';
-  } else {
-    pbox.style.display = 'none';
-  }
 }
 
 function catName() {
@@ -269,12 +252,10 @@ function renderApps(data) {
     var dl;
     if (store === 'oldmarket') {
       dl = '<a class="dl" href="' + esc(a.download_url) + '">Скачать</a>';
-    } else if (store === 'oddmarket') {
+    } else {
       dl = a.download_url
         ? '<a class="dl" href="' + esc(a.download_url) + '" target="_blank" rel="noopener">Скачать</a>'
         : '<a class="dl" href="' + esc(a.url) + '" target="_blank" rel="noopener">Открыть в OddMarket</a>';
-    } else {
-      dl = '<a class="dl" href="#" onclick="return lunaDownload(' + a.id + ');">Скачать</a>';
     }
     html += '<div class="appCard"><div class="appIn">'
       + '<div class="appIcon">' + icon + '</div>'
@@ -321,7 +302,6 @@ function loadSoft() {
   var url = BACKEND + '/api/soft?store=' + encodeURIComponent(STORE) + '&page=' + PAGE + '&limit=' + LIMIT;
   if (LAST_Q) url += '&q=' + encodeURIComponent(LAST_Q);
   if (CAT) url += '&cat=' + encodeURIComponent(CAT);
-  if (PLAT && STORE === 'luna') url += '&plat=' + encodeURIComponent(PLAT);
 
   jsonp(url, 'callback', function (err, data) {
     if (err || !data) {
@@ -339,17 +319,15 @@ function refresh() {
 }
 
 function switchStore(store) {
-  STORE = store; PAGE = 1; LAST_Q = ''; CAT = ''; PLAT = '';
+  STORE = store; PAGE = 1; LAST_Q = ''; CAT = '';
   document.getElementById('softQ').value = '';
   try { history.replaceState(null, '', 'soft.html?store=' + store); } catch (e) {}
   refresh();
   return false;
 }
 function setCat(c) { CAT = c; PAGE = 1; renderSide(); loadSoft(); return false; }
-function setPlat(p) { PLAT = p; PAGE = 1; renderSide(); loadSoft(); return false; }
 
 function updateTabs() {
-  document.getElementById('tabLuna').className = (STORE === 'luna') ? 'active' : '';
   document.getElementById('tabOld').className = (STORE === 'oldmarket') ? 'active' : '';
   document.getElementById('tabOdd').className = (STORE === 'oddmarket') ? 'active' : '';
 }
@@ -368,26 +346,9 @@ function gotoPage(p) {
   return false;
 }
 
-function lunaDownload(id) {
-  var url = BACKEND + '/api/luna/distributions?id=' + id;
-  jsonp(url, 'callback', function (err, data) {
-    if (err || !data || !data.results || !data.results.length) {
-      soapAlert('Не удалось получить ссылку на скачивание.', null, {title: 'Софт@soap'});
-      return;
-    }
-    var picked = null;
-    for (var i = 0; i < data.results.length; i++) {
-      if (data.results[i].has_download && data.results[i].download_url) { picked = data.results[i]; break; }
-    }
-    if (!picked) { soapAlert('У этого приложения нет доступных сборок.', null, {title: 'Софт@soap'}); return; }
-    window.location.href = picked.download_url;
-  }, 15000);
-  return false;
-}
-
 (function () {
   var s = getParam('store');
-  if (s === 'oldmarket' || s === 'luna' || s === 'oddmarket') STORE = s;
+  if (s === 'oldmarket' || s === 'oddmarket') STORE = s;
   var q = getParam('q');
   if (q) { LAST_Q = q; document.getElementById('softQ').value = q; }
   refresh();

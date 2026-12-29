@@ -41,19 +41,13 @@
 - Режим технического перерыва и страница `offline.html`.
 
 ### 📦 Софт (`soft.html`, `soft.py`, `search.php`)
-- Каталог приложений с категориями, поиском и пагинацией.
-- Агрегация LunaStore API, OldMarket и OddMarket.
+- Каталог Android-приложений OldMarket и OddMarket: категории, поиск и пагинация.
+- LunaStore (Windows) вынесен отдельной ссылкой на главной странице (`index.html`).
 - CGI-эндпоинты `/api/soft`, `/api/soft/categories`, `/api/luna/distributions`.
 
 ### 📱 Мобильная версия (`m.html`, `m/index.html`)
 - Классический мобильный портал в духе `m.mail.ru` 2010–2014 годов.
 - Автоматическое переключение для смартфонов и возврат к полной версии (`index.html?full=1`).
-
-### 🤖 Android-клиент (`android/`)
-- Проект в формате Eclipse ADT: сборка через Eclipse, Ant или Gradle / Android Studio.
-- Поддержка Android 1.6 Donut (API 4) и современных Android 9–16.
-- Фирменная тёмно-синяя шапка, навигация, переключение мобильной/полной версии, офлайн-экран.
-- Подробности — в [`android/README.md`](android/README.md).
 
 ---
 
@@ -96,7 +90,6 @@ soap/
 │   ├── css/                # Стили страниц и компонентов
 │   ├── js/                 # common.js, topbar.js
 │   └── img/                # Иконки, баннеры, спрайты, смайлы
-├── android/                # Android-клиент (Eclipse ADT / Gradle)
 ├── tools/                  # Вспомогательные утилиты
 ├── .gitignore              # Исключает данные, секреты и бэкапы
 └── README.md
@@ -150,10 +143,6 @@ url.rewrite-if-not-file = (
 - `search.php` по умолчанию обращается к апстриму и SearXNG; адреса задаются переменными окружения `UPSTREAM_URLS` (например, `http://127.0.0.1:8090`) и `SEARXNG_URLS` (например, `http://127.0.0.1:8899`).
 - Автономный бэкенд поиска: `node search_backend.js 8090`.
 - `soft.py` должен запускаться как CGI и быть доступен по путям `/api/soft*` (см. пример конфигурации lighttpd выше).
-
-### Android
-
-Инструкции по сборке в Eclipse ADT, Ant и Gradle находятся в [`android/README.md`](android/README.md).
 
 ---
 
