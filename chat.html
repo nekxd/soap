@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Чат@soap</title>
+<link rel="shortcut icon" href="assets/img/ii/r/favicon.ico" type="image/x-icon" />
+<style>
+html, body {margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; width: 100%; background: #eef3f9; color: #333;}
+a {color: #0857A6;}
+a:hover {color: #F26D00;}
+#hdr {width: 100%; box-sizing: border-box; padding: 10px 20px 0 20px; border-bottom: 1px solid #c5d5e8; background: #f4f8fc;}
+#hdrT {width: 100%; border-collapse: collapse;}
+#hdrT td {vertical-align: middle; padding: 0 0 8px 0;}
+#hdrLogo {width: 250px;}
+#hdrLogo img {border: 0; display: block;}
+#hdrNav {font-size: 12px; padding-left: 10px;}
+#hdrNav a {margin-right: 12px;}
+#hdrRight {text-align: right; font-size: 11px; color: #666; white-space: nowrap;}
+#wrap {width: 100%; max-width: 1020px; margin: 0 auto; -moz-box-sizing: border-box; box-sizing: border-box; padding: 14px 12px 24px 12px;}
+#layout {display: table; width: 100%; table-layout: fixed;}
+#side {display: table-cell; width: 215px; vertical-align: top; padding-right: 12px;}
+#main {display: table-cell; vertical-align: top;}
+.box {border: 1px solid #b8c9d9; margin-bottom: 10px; background: #fff;}
+.box h3 {margin: 0; padding: 5px 8px; font-size: 12px; color: #fff; background: #00468c; background: -webkit-linear-gradient(top, #2f78bd 0%, #00468c 100%); background: linear-gradient(to bottom, #2f78bd 0%, #00468c 100%); font-weight: bold; border-bottom: 1px solid #003366;}
+.box .in {padding: 7px 8px; font-size: 12px;}
+#nickInput {width: 118px; padding: 3px 4px; font-size: 12px; border: 1px solid #7f9db9; font-family: Tahoma, Arial, sans-serif;}
+.btn {padding: 3px 10px; font-size: 12px; font-family: Tahoma, Arial, sans-serif; font-weight: bold; color: #fff; background: #00468c; border: 1px solid #003366; cursor: pointer;}
+.btn:hover {background: #0058ad;}
+.btn.gray {background: #7f9db9; border-color: #5d7b97;}
+.btn.small {padding: 2px 7px; font-size: 11px;}
+.btn[disabled] {opacity: .55; cursor: default;}
+.roomList, .userList {list-style: none; margin: 0; padding: 3px 0;}
+.roomList li {border-bottom: 1px solid #eef3f9;}
+.roomList li:last-child {border-bottom: none;}
+.roomList a {display: block; padding: 5px 9px; font-size: 12px; text-decoration: none; color: #0857a6;}
+.roomList a:hover {background: #fff4e8;}
+.roomList a.active {background: #00468c; color: #fff; font-weight: bold;}
+.userList {max-height: 250px; overflow-y: auto;}
+.userList li {padding: 3px 9px; font-size: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.userList li:hover {background: #eef3f9; text-decoration: underline;}
+.userList li .dot {display: inline-block; width: 7px; height: 7px; background: #2e8b2e; border: 1px solid #1d5e1d; margin-right: 5px; vertical-align: middle;}
+.userList li .un {vertical-align: middle;}
+.hint {font-size: 11px; color: #888; padding: 2px 0 0 0; line-height: 1.4em;}
+.accMail {font-weight: bold; color: #00468c; font-size: 11px; word-break: break-all; margin-bottom: 2px;}
+.accNick {font-size: 13px; font-weight: bold; color: #1d6f1d; margin-bottom: 2px;}
+.accBtns {margin-top: 5px;}
+.accBtns .btn {margin: 0 3px 3px 0;}
+.chatWin {border: 2px solid #7f9db9; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.12);}
+.chatTitle {padding: 6px 10px; color: #fff; font-size: 13px; font-weight: bold; background: #00468c; background: -webkit-linear-gradient(top, #2f78bd 0%, #00468c 100%); background: linear-gradient(to bottom, #2f78bd 0%, #00468c 100%); border-bottom: 1px solid #003366; overflow: hidden;}
+.chatTitle span.right {float: right; font-size: 11px; font-weight: normal; opacity: .9;}
+#log {height: 430px; overflow-y: auto; padding: 8px 10px; background: #ffffff; font-size: 12px; line-height: 1.5em; color: #222;}
+#log .msg {padding: 1px 0; word-wrap: break-word; overflow-wrap: break-word;}
+#log .tm {color: #999; font-size: 11px;}
+#log .nk {font-weight: bold; cursor: pointer;}
+#log .tx {color: #222;}
+#log .tx a {color: #0857a6;}
+#log .delMsg {color: #b00000; font-weight: bold; text-decoration: none; font-size: 14px; margin-left: 4px; cursor: pointer; padding: 0 3px;}
+#log .delMsg:hover {background: #fbe1e1;}
+#log .sys {color: #888; font-style: italic; padding: 4px 0;}
+#log .em {max-height: 18px; max-width: 30px; width: auto; height: auto; vertical-align: -3px; border: 0;}
+.smiles {padding: 4px 8px; background: #eef3f9; border-top: 1px solid #b8c9d9; font-size: 11px; color: #666;}
+.smilesLabel {vertical-align: middle; margin-right: 6px;}
+.smilesTabs a {margin-right: 9px; cursor: pointer; color: #1b5ea8; text-decoration: none; white-space: nowrap;}
+.smilesTabs a:hover {text-decoration: underline; color: #f26d00;}
+.smilesTabs a.on {font-weight: bold; color: #333; text-decoration: underline;}
+.smilesGrid {max-height: 82px; overflow-x: hidden; overflow-y: auto; margin-top: 4px; line-height: 1; padding-right: 4px;}
+.smilesGrid img {height: 20px; width: auto; max-width: 36px; max-height: 24px; border: 1px solid transparent; vertical-align: middle; cursor: pointer; margin: 2px 4px 2px 0; background: #fff; padding: 1px;}
+.smilesGrid img:hover {border-color: #7f9db9; background: #fff;}
+.compose {padding: 7px 8px 8px 8px; background: #e3ebf3; border-top: 1px solid #b8c9d9;}
+.compose table {width: 100%; border-collapse: collapse;}
+.compose td {vertical-align: middle;}
+#chatText {width: 100%; -moz-box-sizing: border-box; box-sizing: border-box; padding: 5px 6px; font-size: 13px; font-family: Tahoma, Arial, sans-serif; border: 1px solid #7f9db9; background: #fff;}
+#sendBtn {margin-left: 6px; padding: 5px 16px; font-size: 13px;}
+#status {min-height: 16px; padding: 5px 2px 0 2px; font-size: 11px; color: #b00000;}
+#foot {text-align: center; font-size: 11px; color: #777; padding: 8px 0 0 0;}
+
+/* auth modal */
+.mTabs {border-bottom: 1px solid #c5d5e8; margin-bottom: 8px;}
+.mTabs a {display: inline-block; padding: 5px 12px; font-size: 12px; font-weight: bold; text-decoration: none; color: #00468c; border: 1px solid transparent; border-bottom: none; margin-bottom: -1px;}
+.mTabs a.active {background: #fff; border-color: #c5d5e8; border-bottom: 1px solid #fff;}
+.mForm label {display: block; font-size: 11px; color: #555; margin: 7px 0 2px 0;}
+.mForm input[type=text], .mForm input[type=password] {width: 100%; -moz-box-sizing: border-box; box-sizing: border-box; padding: 5px 6px; font-size: 13px; border: 1px solid #7f9db9; font-family: Tahoma, Arial, sans-serif;}
+.mForm .row {margin-top: 10px;}
+.mForm .row .btn {padding: 5px 14px; font-size: 13px;}
+.mErr {color: #b00000; font-size: 12px; min-height: 16px; padding: 5px 0 0 0;}
+.mOk {color: #1d6f1d; font-size: 12px; padding: 5px 0 0 0; line-height: 1.45em;}
+.mNote {font-size: 11px; color: #666; line-height: 1.45em; margin-top: 6px; background: #f4f8fc; border: 1px solid #d5e0ec; padding: 6px 7px;}
+.codeInput {font-size: 20px !important; letter-spacing: 4px; text-align: center; font-weight: bold;}
+
+@media (max-width: 760px) {
+  #hdr {padding: 8px 10px 0 10px;}
+  #hdrLogo {width: 100%; display: block;}
+  #hdrT, #hdrT tbody, #hdrT tr, #hdrT td {display: block; width: 100%; box-sizing: border-box;}
+  #hdrNav {padding-left: 0; padding-bottom: 6px;}
+  #hdrNav a {display: inline-block; margin: 0 10px 4px 0;}
+  #hdrRight {text-align: left; padding-bottom: 6px;}
+  #layout, #side, #main {display: block; width: 100%; box-sizing: border-box; padding-right: 0;}
+  .userList {max-height: 110px;}
+  #log {height: 52vh; min-height: 260px;}
+  .compose table, .compose tbody, .compose tr, .compose td {display: block; width: 100%; box-sizing: border-box;}
+  .compose td.sendCell {display: block; width: 100% !important; white-space: normal !important; padding-top: 6px;}
+  #chatText {width: 100%; margin-bottom: 0; box-sizing: border-box;}
+  #sendBtn {margin-left: 0; width: 100%; padding: 7px 16px; box-sizing: border-box;}
+}
+</style>
+<link rel="stylesheet" type="text/css" href="assets/css/topbar.css" />
+<link rel="stylesheet" type="text/css" href="assets/css/page.css" />
+</head>
+<body>
+<script type="text/javascript" src="assets/js/topbar.js"></script>
+
+<!-- Top Blue Header -->
+<div class="pg-header"><div class="pg-header-inner">
+  <a href="index.html" class="pg-logo"><img src="assets/img/chatlogo.gif" alt="чат@soap" /></a>
+  <div class="pg-nav"><a href="index.html">Главная</a><a href="search.html">Поиск</a><a href="chat.html" class="active">Чат</a><a href="soft.html">Софт</a><a href="https://openvk.org/" target="_blank">OpenVK</a><a href="https://mrim.su/" target="_blank">Renaissance</a><a href="about.html">О компании</a><a href="help.html">Помощь</a></div>
+</div></div>
+<div class="pg-crumbs"><div class="pg-crumbs-inner"><div class="pg-crumbs-right">ретро-чат: общий, знакомства, флудилка, технологии</div><a href="index.html">Главная</a> &raquo; <span>Чат@soap</span></div></div>
+
+<div id="wrap">
+<div id="layout">
+  <div id="side">
+    <div class="box">
+      <h3>Ваш ник</h3>
+      <div class="in">
+        <form action="#" onsubmit="return applyNick();" style="margin:0;">
+          <input type="text" id="nickInput" maxlength="20" value="" autocomplete="off" />
+          <button type="submit" class="btn">OK</button>
+        </form>
+        <div class="hint">2&ndash;20 символов: буквы, цифры, пробел, _ . -<br />Гостевой ник можно сменить. Занятый ник требует входа в аккаунт.</div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Аккаунт@soap</h3>
+      <div class="in" id="accBox"><div class="hint">Загрузка&hellip;</div></div>
+    </div>
+    <div class="box">
+      <h3>Комнаты</h3>
+      <ul class="roomList" id="roomList">
+        <li><a href="#" id="room-general" class="active" onclick="return switchRoom('general');">Общий</a></li>
+        <li><a href="#" id="room-dating" onclick="return switchRoom('dating');">Знакомства</a></li>
+        <li><a href="#" id="room-fluff" onclick="return switchRoom('fluff');">Флудилка</a></li>
+        <li><a href="#" id="room-tech" onclick="return switchRoom('tech');">Технологии</a></li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>В сети: <span id="onlineCount">0</span></h3>
+      <ul class="userList" id="userList"><li class="hint" style="cursor:default;">Загрузка&hellip;</li></ul>
+    </div>
+  </div>
+
+  <div id="main">
+    <div class="chatWin">
+      <div class="chatTitle" id="chatTitle">Чат@soap &mdash; Общий <span class="right" id="titleOnline">в сети: 0</span></div>
+      <div id="log"><div class="sys">Загрузка сообщений&hellip;</div></div>
+      <div class="smiles" id="smilesBar">
+        <div><span class="smilesLabel">Смайлы:</span><span class="smilesTabs" id="smilesTabs"></span></div>
+        <div class="smilesGrid" id="smilesGrid"></div>
+      </div>
+      <div class="compose">
+        <form action="#" onsubmit="return sendMessage();" style="margin:0;">
+          <table cellpadding="0" cellspacing="0" border="0"><tr>
+            <td><input type="text" id="chatText" maxlength="400" autocomplete="off" placeholder="Введите сообщение&hellip;" /></td>
+            <td class="sendCell" style="width:1%; white-space:nowrap;"><button type="submit" class="btn" id="sendBtn">Отправить</button></td>
+          </tr></table>
+        </form>
+      </div>
+    </div>
+    <div id="status"></div>
+  </div>
+</div>
+</div>
+
+<!-- Footer -->
+<div class="pg-footer">
+<div class="pg-footer-nav">
+  <a href="index.html">Главная</a> &middot;
+  <a href="search.html">Поиск</a> &middot;
+  <a href="m.html">Мобильная версия</a> &middot;
+  <a href="chat.html">Чат</a> &middot;
+  <a href="about.html">О компании</a> &middot;
+  <a href="adv.html">Реклама</a> &middot;
+  <a href="help.html">Помощь</a> &middot;
+  <a href="https://openvk.org/soap" target="_blank">Группа в ОВК</a> &middot;
+  <a href="https://t.me/soap_fun" target="_blank">ТГ канал</a> &middot;
+  <a href="https://github.com/nekxd/soap" target="_blank">GitHub</a>
+</div>
+<div>&copy; Никита Яндиев (Nekich/ynd), 2025–2026</div>
+</div>
+
+<script type="text/javascript">
+var ROOM = 'general';
+var ROOM_TITLES = {general: 'Общий', dating: 'Знакомства', fluff: 'Флудилка', tech: 'Технологии'};
+var ROOM_IDS = ['general', 'dating', 'fluff', 'tech'];
+var NICK = '';
+var TOKEN = '';
+var ME = null;
+var CAN_ADMIN = null;
+var LAST_CLEAR = null;
+var LAST_ID = 0;
+var SEEN = {};
+var POLL_TIMER = null;
+var SENDING = false;
+var jpSeq = 0;
+var COLORS = ['#00468c', '#b00000', '#1d6f1d', '#7a2d8a', '#b05a00', '#0d6e6e', '#8a1f5c', '#3b3bb0', '#5b4a1a', '#176b8a'];
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function trim(s) { return String(s == null ? '' : s).replace(/^\s+|\s+$/g, ''); }
+function colorFor(nick) {
+  var h = 0, s = String(nick || '');
+  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0x7fffffff;
+  return COLORS[h % COLORS.length];
+}
+function lsGet(k) {
+  var v = '';
+  try { v = window.localStorage ? (window.localStorage.getItem(k) || '') : ''; } catch (e) {}
+  if (!v) {
+    var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + k + '=([^;]*)'));
+    if (m) { try { v = decodeURIComponent(m[1]); } catch (e) {} }
+  }
+  return v;
+}
+function lsSet(k, v) {
+  try { if (window.localStorage) window.localStorage.setItem(k, v); } catch (e) {}
+  try { document.cookie = k + '=' + encodeURIComponent(v) + '; path=/; max-age=31536000'; } catch (e) {}
+}
+function lsDel(k) {
+  try { if (window.localStorage) window.localStorage.removeItem(k); } catch (e) {}
+  try { document.cookie = k + '=; path=/; max-age=0'; } catch (e) {}
+}
+function getSavedNick() { return lsGet('soap_chat_nick'); }
+function saveNick(n) { lsSet('soap_chat_nick', n); }
+function genNick() {
+  return 'Гость' + (100 + Math.floor(Math.random() * 8900));
+}
+
+function jsonp(url, cb) {
+  var name = '__chatcb' + (++jpSeq) + '_' + Math.floor(Math.random() * 100000);
+  var script = document.createElement('script');
+  var done = false;
+  var timer = setTimeout(function () {
+    if (done) return; done = true; cleanup(); cb(new Error('timeout'), null);
+  }, 20000);
+  function cleanup() {
+    clearTimeout(timer);
+    try { window[name] = function () {}; } catch (e) {}
+    try { if (script.parentNode) script.parentNode.removeChild(script); } catch (e) {}
+  }
+  window[name] = function (data) {
+    if (done) return; done = true; cleanup(); cb(null, data);
+  };
+  script.onerror = function () {
+    if (done) return; done = true; cleanup(); cb(new Error('network'), null);
+  };
+  script.type = 'text/javascript';
+  script.charset = 'utf-8';
+  script.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'callback=' + name;
+  (document.getElementsByTagName('head')[0] || document.documentElement).appendChild(script);
+}
+
+function setStatus(msg) {
+  var el = $('status');
+  if (el) el.innerHTML = msg ? esc(msg) : '';
+}
+
+/* ---------- ACCOUNT UI ---------- */
+function renderAccBox() {
+  var box = $('accBox');
+  if (!box) return;
+  if (ME) {
+    var html = '<div class="accMail">' + esc(ME.email) + '</div>'
+      + '<div class="accNick">' + esc(ME.nick) + '</div>'
+      + '<div class="hint">Ник закреплён за аккаунтом.</div>';
+    if (ME.is_admin) html += '<div class="hint" style="color:#00468c; font-weight:bold;">Вы администратор: можно удалять сообщения (×). </div>';
+    html += '<div class="accBtns"><button type="button" class="btn small gray" onclick="chatLogout();">Выйти</button></div>';
+    box.innerHTML = html;
+  } else {
+    box.innerHTML = '<div class="hint">Гость. Чтобы занять ник, войдите или зарегистрируйтесь.</div>'
+      + '<div class="accBtns"><button type="button" class="btn small" onclick="goLogin(\'login\');">Войти</button>'
+      + '<button type="button" class="btn small" onclick="goLogin(\'reg\');">Занять ник</button></div>';
+  }
+}
+function goLogin(tab) {
+  var back = 'chat.html' + (ROOM !== 'general' ? '#' + ROOM : '');
+  window.location.href = 'login.html?' + (tab === 'reg' ? 'tab=reg&' : '') + 'back=' + encodeURIComponent(back);
+  return false;
+}
+function setText(id, t) { var el = $(id); if (el) el.textContent = t || ''; }
+function finishAuth(token, email, nick, isAdmin) {
+  TOKEN = token || '';
+  ME = {email: email, nick: nick, is_admin: !!isAdmin};
+  lsSet('soap_chat_token', TOKEN);
+  lsSet('soap_chat_email', email);
+  lsSet('soap_chat_authnick', nick);
+  NICK = nick;
+  saveNick(NICK);
+  if ($('nickInput')) $('nickInput').value = NICK;
+  setStatus('');
+  renderAccBox();
+  poll(true);
+}
+function clearAuth(showMsg) {
+  TOKEN = ''; ME = null;
+  lsDel('soap_chat_token'); lsDel('soap_chat_email'); lsDel('soap_chat_authnick');
+  renderAccBox();
+  if (showMsg) setStatus(showMsg);
+}
+function trySso(cb) {
+  jsonp('chat.php?action=sso', function (err, data) {
+    if (!err && data && data.ok && data.token) { finishAuth(data.token, data.email, data.nick, data.is_admin); return; }
+    cb();
+  });
+}
+function chatLogout() {
+  var t = TOKEN;
+  clearAuth('');
+  if (t) jsonp('chat.php?action=logout&token=' + encodeURIComponent(t), function () {});
+  try {
+    var x = new XMLHttpRequest();
+    x.open('POST', 'account.php', true);
+    x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+    x.onreadystatechange = function () { if (x.readyState === 4 && window.soapTopRefresh) window.soapTopRefresh(); };
+    x.send('action=logout');
+  } catch (e) {}
+  setStatus('Вы вышли из аккаунта. Теперь можно писать как гость под свободным ником.');
+  NICK = genNick(); saveNick(NICK); if ($('nickInput')) $('nickInput').value = NICK;
+  poll(true);
+}
+
+/* ---------- MESSAGES ---------- */
+var SMILE_SETS = [
+{t:"Обычные",i:[[":)","smile.gif","Улыбка"],[":(","sad.gif","Грусть"],[";)","wink.gif","Подмигивание"],[":D","laugh.gif","Смех"],["8)","cool.gif","Крутой"],[":o","surprise.gif","Удивление"],[":@","angry.gif","Злость"],["<3","heart.gif","Сердце"]]},
+{t:"ICQ",i:[["[icq_1]","icq_1.gif","ICQ 1"],["[icq_10]","icq_10.gif","ICQ 10"],["[icq_11]","icq_11.gif","ICQ 11"],["[icq_12]","icq_12.gif","ICQ 12"],["[icq_13]","icq_13.gif","ICQ 13"],["[icq_14]","icq_14.gif","ICQ 14"],["[icq_15]","icq_15.gif","ICQ 15"],["[icq_16]","icq_16.gif","ICQ 16"],["[icq_17]","icq_17.gif","ICQ 17"],["[icq_18]","icq_18.gif","ICQ 18"],["[icq_19]","icq_19.gif","ICQ 19"],["[icq_2]","icq_2.gif","ICQ 2"],["[icq_20]","icq_20.gif","ICQ 20"],["[icq_21]","icq_21.gif","ICQ 21"],["[icq_22]","icq_22.gif","ICQ 22"],["[icq_23]","icq_23.gif","ICQ 23"],["[icq_24]","icq_24.gif","ICQ 24"],["[icq_25]","icq_25.gif","ICQ 25"],["[icq_26]","icq_26.gif","ICQ 26"],["[icq_27]","icq_27.gif","ICQ 27"],["[icq_28]","icq_28.gif","ICQ 28"],["[icq_3]","icq_3.gif","ICQ 3"],["[icq_4]","icq_4.gif","ICQ 4"],["[icq_5]","icq_5.gif","ICQ 5"],["[icq_6]","icq_6.gif","ICQ 6"],["[icq_7]","icq_7.gif","ICQ 7"],["[icq_8]","icq_8.gif","ICQ 8"],["[icq_9]","icq_9.gif","ICQ 9"]]},
+{t:"dmosk",i:[["[dmosk_100]","dmosk_100.gif","100"],["[dmosk_101]","dmosk_101.gif","101"],["[dmosk_102]","dmosk_102.gif","102"],["[dmosk_103]","dmosk_103.gif","103"],["[dmosk_74]","dmosk_74.gif","74"],["[dmosk_75]","dmosk_75.gif","75"],["[dmosk_76]","dmosk_76.gif","76"],["[dmosk_77]","dmosk_77.gif","77"],["[dmosk_78]","dmosk_78.gif","78"],["[dmosk_79]","dmosk_79.gif","79"],["[dmosk_80]","dmosk_80.gif","80"],["[dmosk_81]","dmosk_81.gif","81"],["[dmosk_82]","dmosk_82.gif","82"],["[dmosk_83]","dmosk_83.gif","83"],["[dmosk_84]","dmosk_84.gif","84"],["[dmosk_85]","dmosk_85.gif","85"],["[dmosk_86]","dmosk_86.gif","86"],["[dmosk_87]","dmosk_87.gif","87"],["[dmosk_88]","dmosk_88.gif","88"],["[dmosk_89]","dmosk_89.gif","89"],["[dmosk_90]","dmosk_90.gif","90"],["[dmosk_91]","dmosk_91.gif","91"],["[dmosk_92]","dmosk_92.gif","92"],["[dmosk_93]","dmosk_93.gif","93"],["[dmosk_94]","dmosk_94.gif","94"],["[dmosk_95]","dmosk_95.gif","95"],["[dmosk_96]","dmosk_96.gif","96"],["[dmosk_97]","dmosk_97.gif","97"],["[dmosk_98]","dmosk_98.gif","98"],["[dmosk_99]","dmosk_99.gif","99"]]},
+{t:"Колобок",i:[["[other_bomb]","other_bomb.gif","bomb"],["[other_fie]","other_fie.gif","fie"],["[other_flood]","other_flood.gif","flood"],["[other_heart]","other_heart.gif","heart"],["[other_my_name_is_grisha]","other_my_name_is_grisha.gif","my name is grisha"],["[other_news_bomb]","other_news_bomb.gif","news bomb"],["[other_skull]","other_skull.gif","skull"],["[other_spam]","other_spam.gif","spam"],["[other_spam_en]","other_spam_en.gif","spam en"],["[other_spam_light]","other_spam_light.gif","spam light"],["[other_spam_light_en]","other_spam_light_en.gif","spam light en"]]},
+{t:"Мини",i:[["[Cherna_mini_01]","Cherna_mini_01.gif","Cherna mini 01"],["[Cherna_mini_02]","Cherna_mini_02.gif","Cherna mini 02"],["[Cherna_mini_03]","Cherna_mini_03.gif","Cherna mini 03"],["[Laie_22mini]","Laie_22mini.gif","Laie 22mini"],["[Laie_23mini]","Laie_23mini.gif","Laie 23mini"],["[Laie_2mini]","Laie_2mini.gif","Laie 2mini"],["[Laie_32mini]","Laie_32mini.gif","Laie 32mini"],["[Laie_41mini]","Laie_41mini.gif","Laie 41mini"],["[Laie_53mini]","Laie_53mini.gif","Laie 53mini"],["[Laie_60Amini]","Laie_60Amini.gif","Laie 60Amini"],["[Laie_60Bmini]","Laie_60Bmini.gif","Laie 60Bmini"],["[Laie_63Amini]","Laie_63Amini.gif","Laie 63Amini"],["[Laie_63Bmini]","Laie_63Bmini.gif","Laie 63Bmini"],["[Laie_71mini]","Laie_71mini.gif","Laie 71mini"],["[Laie_76Bmini]","Laie_76Bmini.gif","Laie 76Bmini"],["[alyur_mini_01]","alyur_mini_01.gif","alyur mini 01"],["[alyur_mini_02]","alyur_mini_02.gif","alyur mini 02"],["[alyur_mini_03]","alyur_mini_03.gif","alyur mini 03"],["[connie_mini_alien]","connie_mini_alien.gif","connie mini alien"],["[connie_mini_angeldevil]","connie_mini_angeldevil.gif","connie mini angeldevil"],["[connie_mini_babyduck]","connie_mini_babyduck.gif","connie mini babyduck"],["[connie_mini_babyduckflly]","connie_mini_babyduckflly.gif","connie mini babyduckflly"],["[connie_mini_boybye]","connie_mini_boybye.gif","connie mini boybye"],["[connie_mini_boycleanglasses]","connie_mini_boycleanglasses.gif","connie mini boycleanglasses"],["[connie_mini_boycry]","connie_mini_boycry.gif","connie mini boycry"],["[connie_mini_boytongue]","connie_mini_boytongue.gif","connie mini boytongue"],["[connie_mini_boywinky]","connie_mini_boywinky.gif","connie mini boywinky"],["[connie_mini_buck]","connie_mini_buck.gif","connie mini buck"],["[connie_mini_bump]","connie_mini_bump.gif","connie mini bump"],["[connie_mini_byebye]","connie_mini_byebye.gif","connie mini byebye"],["[connie_mini_caveman-1]","connie_mini_caveman-1.gif","connie mini caveman 1"],["[connie_mini_caveman-2]","connie_mini_caveman-2.gif","connie mini caveman 2"],["[connie_mini_clownballoon]","connie_mini_clownballoon.gif","connie mini clownballoon"],["[connie_mini_cool]","connie_mini_cool.gif","connie mini cool"],["[connie_mini_cry]","connie_mini_cry.gif","connie mini cry"],["[connie_mini_dance-1]","connie_mini_dance-1.gif","connie mini dance 1"],["[connie_mini_dance-2]","connie_mini_dance-2.gif","connie mini dance 2"],["[connie_mini_eatbug]","connie_mini_eatbug.gif","connie mini eatbug"],["[connie_mini_eatfishy]","connie_mini_eatfishy.gif","connie mini eatfishy"],["[connie_mini_foxvsie]","connie_mini_foxvsie.gif","connie mini foxvsie"],["[connie_mini_friends]","connie_mini_friends.gif","connie mini friends"],["[connie_mini_girl_smelly]","connie_mini_girl_smelly.gif","connie mini girl smelly"],["[connie_mini_girlbyebye]","connie_mini_girlbyebye.gif","connie mini girlbyebye"],["[connie_mini_girlcleanglasses]","connie_mini_girlcleanglasses.gif","connie mini girlcleanglasses"],["[connie_mini_girlcrazyeyes]","connie_mini_girlcrazyeyes.gif","connie mini girlcrazyeyes"],["[connie_mini_girlcry]","connie_mini_girlcry.gif","connie mini girlcry"],["[connie_mini_girlcry2]","connie_mini_girlcry2.gif","connie mini girlcry2"],["[connie_mini_girlsmile-2]","connie_mini_girlsmile-2.gif","connie mini girlsmile 2"],["[connie_mini_girlsnore]","connie_mini_girlsnore.gif","connie mini girlsnore"],["[connie_mini_girlspin]","connie_mini_girlspin.gif","connie mini girlspin"],["[connie_mini_girltapfingers]","connie_mini_girltapfingers.gif","connie mini girltapfingers"],["[connie_mini_girltongue]","connie_mini_girltongue.gif","connie mini girltongue"],["[connie_mini_girlwinky]","connie_mini_girlwinky.gif","connie mini girlwinky"],["[connie_mini_glasses]","connie_mini_glasses.gif","connie mini glasses"],["[connie_mini_goof]","connie_mini_goof.gif","connie mini goof"],["[connie_mini_hearspeaksee]","connie_mini_hearspeaksee.gif","connie mini hearspeaksee"],["[connie_mini_hotairballoonmini]","connie_mini_hotairballoonmini.gif","connie mini hotairballoonmini"],["[connie_mini_huh]","connie_mini_huh.gif","connie mini huh"],["[connie_mini_itsabird]","connie_mini_itsabird.gif","connie mini itsabird"],["[connie_mini_jackinabox]","connie_mini_jackinabox.gif","connie mini jackinabox"],["[connie_mini_jumpbed]","connie_mini_jumpbed.gif","connie mini jumpbed"],["[connie_mini_kilroy]","connie_mini_kilroy.gif","connie mini kilroy"],["[connie_mini_kitty]","connie_mini_kitty.gif","connie mini kitty"],["[connie_mini_lalalalala]","connie_mini_lalalalala.gif","connie mini lalalalala"],["[connie_mini_lick_envelope]","connie_mini_lick_envelope.gif","connie mini lick envelope"],["[connie_mini_lipsrsealed]","connie_mini_lipsrsealed.gif","connie mini lipsrsealed"],["[connie_mini_magnify]","connie_mini_magnify.gif","connie mini magnify"],["[connie_mini_mexican]","connie_mini_mexican.gif","connie mini mexican"],["[connie_mini_oldman]","connie_mini_oldman.gif","connie mini oldman"],["[connie_mini_onladder-1]","connie_mini_onladder-1.gif","connie mini onladder 1"],["[connie_mini_paranoid]","connie_mini_paranoid.gif","connie mini paranoid"],["[connie_mini_pray]","connie_mini_pray.gif","connie mini pray"],["[connie_mini_pullpigtails]","connie_mini_pullpigtails.gif","connie mini pullpigtails"],["[connie_mini_pulltongue]","connie_mini_pulltongue.gif","connie mini pulltongue"],["[connie_mini_red-X]","connie_mini_red-X.gif","connie mini red X"],["[connie_mini_rofl]","connie_mini_rofl.gif","connie mini rofl"],["[connie_mini_runner]","connie_mini_runner.gif","connie mini runner"],["[connie_mini_sad]","connie_mini_sad.gif","connie mini sad"],["[connie_mini_sailboat]","connie_mini_sailboat.gif","connie mini sailboat"],["[connie_mini_search_sky]","connie_mini_search_sky.gif","connie mini search sky"],["[connie_mini_smelly]","connie_mini_smelly.gif","connie mini smelly"],["[connie_mini_smiley]","connie_mini_smiley.gif","connie mini smiley"],["[connie_mini_snore]","connie_mini_snore.gif","connie mini snore"],["[connie_mini_spin]","connie_mini_spin.gif","connie mini spin"],["[connie_mini_spraypaint]","connie_mini_spraypaint.gif","connie mini spraypaint"],["[connie_mini_swatbug]","connie_mini_swatbug.gif","connie mini swatbug"],["[connie_mini_tapfingers]","connie_mini_tapfingers.gif","connie mini tapfingers"],["[connie_mini_teeth]","connie_mini_teeth.gif","connie mini teeth"],["[connie_mini_tongue]","connie_mini_tongue.gif","connie mini tongue"],["[connie_mini_tugofwar]","connie_mini_tugofwar.gif","connie mini tugofwar"],["[connie_mini_undecided]","connie_mini_undecided.gif","connie mini undecided"],["[connie_mini_wackyminigirl]","connie_mini_wackyminigirl.gif","connie mini wackyminigirl"],["[connie_mini_wink]","connie_mini_wink.gif","connie mini wink"],["[connie_mini_wipetears]","connie_mini_wipetears.gif","connie mini wipetears"],["[connie_mini_worrier]","connie_mini_worrier.gif","connie mini worrier"],["[connie_mini_yammer]","connie_mini_yammer.gif","connie mini yammer"],["[connie_smash]","connie_smash.gif","connie smash"],["[connie_smileysmasher]","connie_smileysmasher.gif","connie smileysmasher"],["[snoozer_disobedient_mini]","snoozer_disobedient_mini.gif","snoozer disobedient mini"],["[snoozer_koo-koo_mini]","snoozer_koo-koo_mini.gif","snoozer koo koo mini"],["[snoozer_medal_mini]","snoozer_medal_mini.gif","snoozer medal mini"]]},
+{t:"Phil",i:[["[phil_01]","phil_01.gif","Phil 01"],["[phil_02]","phil_02.gif","Phil 02"],["[phil_03]","phil_03.gif","Phil 03"],["[phil_04]","phil_04.gif","Phil 04"],["[phil_05]","phil_05.gif","Phil 05"],["[phil_06]","phil_06.gif","Phil 06"],["[phil_07]","phil_07.gif","Phil 07"],["[phil_08]","phil_08.gif","Phil 08"],["[phil_09]","phil_09.gif","Phil 09"],["[phil_10]","phil_10.gif","Phil 10"],["[phil_11]","phil_11.gif","Phil 11"],["[phil_12]","phil_12.gif","Phil 12"],["[phil_13]","phil_13.gif","Phil 13"],["[phil_14]","phil_14.gif","Phil 14"],["[phil_15]","phil_15.gif","Phil 15"],["[phil_16]","phil_16.gif","Phil 16"],["[phil_17]","phil_17.gif","Phil 17"],["[phil_18]","phil_18.gif","Phil 18"],["[phil_19]","phil_19.gif","Phil 19"],["[phil_20]","phil_20.gif","Phil 20"],["[phil_21]","phil_21.gif","Phil 21"],["[phil_22]","phil_22.gif","Phil 22"],["[phil_23]","phil_23.gif","Phil 23"],["[phil_24]","phil_24.gif","Phil 24"],["[phil_25]","phil_25.gif","Phil 25"],["[phil_26]","phil_26.gif","Phil 26"],["[phil_27]","phil_27.gif","Phil 27"],["[phil_28]","phil_28.gif","Phil 28"],["[phil_29]","phil_29.gif","Phil 29"],["[phil_30]","phil_30.gif","Phil 30"],["[phil_31]","phil_31.gif","Phil 31"],["[phil_32]","phil_32.gif","Phil 32"],["[phil_33]","phil_33.gif","Phil 33"],["[phil_34]","phil_34.gif","Phil 34"],["[phil_35]","phil_35.gif","Phil 35"],["[phil_36]","phil_36.gif","Phil 36"],["[phil_37]","phil_37.gif","Phil 37"],["[phil_38]","phil_38.gif","Phil 38"],["[phil_39]","phil_39.gif","Phil 39"],["[phil_40]","phil_40.gif","Phil 40"],["[phil_41]","phil_41.gif","Phil 41"],["[phil_42]","phil_42.gif","Phil 42"],["[phil_43]","phil_43.gif","Phil 43"],["[phil_44]","phil_44.gif","Phil 44"],["[phil_45]","phil_45.gif","Phil 45"]]}
+];
+
+var SMILE_MAP = {};
+(function () {
+  for (var a = 0; a < SMILE_SETS.length; a++) {
+    var items = SMILE_SETS[a].i;
+    for (var b = 0; b < items.length; b++) SMILE_MAP[esc(items[b][0])] = { f: items[b][1], r: items[b][0] };
+  }
+})();
+var SMILE_TAB = 0;
+
+function buildSmileBar() {
+  var tabs = $('smilesTabs'), grid = $('smilesGrid');
+  if (!tabs || !grid) return;
+  var h = '';
+  for (var i = 0; i < SMILE_SETS.length; i++) {
+    h += '<a href="#" data-i="' + i + '"' + (i === SMILE_TAB ? ' class="on"' : '') + '>' + esc(SMILE_SETS[i].t) + '</a>';
+  }
+  tabs.innerHTML = h;
+  tabs.onclick = function (e) {
+    e = e || window.event;
+    var t = e.target || e.srcElement;
+    if (!t || String(t.tagName).toUpperCase() !== 'A') return;
+    var idx = parseInt(t.getAttribute('data-i'), 10);
+    if (isNaN(idx)) idx = 0;
+    SMILE_TAB = idx;
+    buildSmileBar();
+    return false;
+  };
+  renderSmileGrid();
+}
+function renderSmileGrid() {
+  var grid = $('smilesGrid');
+  if (!grid) return;
+  var items = SMILE_SETS[SMILE_TAB].i, h = '';
+  for (var i = 0; i < items.length; i++) {
+    h += '<img src="assets/img/chat/' + items[i][1] + '" alt="' + esc(items[i][0]) +
+         '" title="' + esc(items[i][2]) + '" data-c="' + esc(items[i][0]) + '" />';
+  }
+  grid.innerHTML = h;
+  grid.onclick = function (e) {
+    e = e || window.event;
+    var t = e.target || e.srcElement;
+    if (!t || String(t.tagName).toUpperCase() !== 'IMG') return;
+    insertSmiley(t.getAttribute('data-c'));
+  };
+}
+function insertSmiley(code) {
+  var inp = $('chatText');
+  if (!inp || !code) return;
+  var val = inp.value;
+  if (val.length >= 400 - code.length) return;
+  inp.value = val + code + ' ';
+  try { inp.focus(); } catch (e) {}
+}
+function escapeRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+var SMILE_KEYS = (function () {
+  var k = [], key;
+  for (key in SMILE_MAP) { if (SMILE_MAP.hasOwnProperty(key)) k.push(key); }
+  k.sort(function (a, b) { return b.length - a.length; });
+  return k;
+})();
+var SMILE_RE = (function () {
+  var parts = [];
+  for (var i = 0; i < SMILE_KEYS.length; i++) parts.push(escapeRe(SMILE_KEYS[i]));
+  return new RegExp('(' + parts.join('|') + ')', 'g');
+})();
+
+function formatText(raw) {
+  var s = esc(raw);
+  s = s.replace(/(https?:\/\/[^\s<]+)/g, function (u) {
+    var trail = '';
+    var m = u.match(/[.,;:!?)]+$/);
+    if (m) { trail = m[0]; u = u.substring(0, u.length - trail.length); }
+    return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>' + trail;
+  });
+  SMILE_RE.lastIndex = 0;
+  s = s.replace(SMILE_RE, function (m) {
+    var e = SMILE_MAP[m];
+    if (!e) return m;
+    return '<img class="em" src="assets/img/chat/' + e.f + '" alt="' + esc(e.r) + '" title="' + esc(e.r) + '" />';
+  });
+  return s;
+}
+function nearBottom() {
+  var log = $('log');
+  if (!log) return true;
+  return (log.scrollHeight - log.scrollTop - log.clientHeight) < 90;
+}
+function scrollBottom(force) {
+  var log = $('log');
+  if (!log) return;
+  if (force || nearBottom()) log.scrollTop = log.scrollHeight + 1000;
+}
+function appendMessage(m) {
+  var log = $('log');
+  if (!log || !m) return;
+  var id = String(m.id);
+  if (SEEN[id]) return;
+  SEEN[id] = true;
+  var stick = nearBottom();
+  var div = document.createElement('div');
+  div.className = 'msg';
+  div.setAttribute('data-id', id);
+  var adminBtn = CAN_ADMIN ? ' <a href="#" class="delMsg" title="Удалить сообщение" onclick="return adminDeleteMsg(' + Number(m.id) + ');">&times;</a>' : '';
+  div.innerHTML = '<span class="tm">[' + esc(m.time || '') + ']</span> ' +
+    '<span class="nk" style="color:' + colorFor(m.nick) + ';" onclick="mention(\'' + esc(m.nick).replace(/'/g, '\\\'') + '\')">' + esc(m.nick) + '</span>: ' +
+    '<span class="tx">' + formatText(m.text) + '</span>' + adminBtn;
+  log.appendChild(div);
+  if (stick) scrollBottom(true);
+}
+function removeMessageNodes(ids) {
+  var log = $('log');
+  if (!log || !ids || !ids.length) return;
+  var map = {};
+  for (var i = 0; i < ids.length; i++) map[String(ids[i])] = true;
+  var nodes = log.getElementsByTagName('div');
+  var toRemove = [];
+  for (var j = 0; j < nodes.length; j++) {
+    var did = nodes[j].getAttribute('data-id');
+    if (did && map[did]) toRemove.push(nodes[j]);
+  }
+  for (var k = 0; k < toRemove.length; k++) {
+    if (toRemove[k].parentNode) toRemove[k].parentNode.removeChild(toRemove[k]);
+    try { delete SEEN[toRemove[k].getAttribute('data-id')]; } catch (e) {}
+  }
+}
+function logEmptyIfNeeded() {
+  var log = $('log');
+  if (!log) return;
+  var nodes = log.getElementsByTagName('div');
+  var has = false;
+  for (var i = 0; i < nodes.length; i++) if (nodes[i].className === 'msg') { has = true; break; }
+  if (!has) log.innerHTML = '<div class="sys">Сообщений пока нет — начните разговор первым!</div>';
+}
+function adminDeleteMsg(id) {
+  soapConfirm('Удалить сообщение #' + id + '?', function () { adminDeleteMsgGo(id); }, {title: 'Чат@soap', okText: 'Удалить'});
+  return false;
+}
+function adminDeleteMsgGo(id) {
+  var url = 'chat.php?action=admin_delete&room=' + encodeURIComponent(ROOM) + '&id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(TOKEN);
+  jsonp(url, function (err, data) {
+    if (err) { setStatus('Нет связи с сервером'); return; }
+    if (!data || !data.ok) { setStatus((data && data.error) ? data.error : 'Не удалось удалить сообщение'); return; }
+    removeMessageNodes([Number(id)]);
+    logEmptyIfNeeded();
+    setStatus('');
+  });
+  return false;
+}
+function mention(nick) {
+  var inp = $('chatText');
+  if (!inp) return;
+  inp.value = inp.value + (inp.value && !/\s$/.test(inp.value) ? ' ' : '') + nick + ', ';
+  try { inp.focus(); } catch (e) {}
+}
+function renderUsers(users, online) {
+  var list = $('userList');
+  $('onlineCount').innerHTML = esc(String(online || 0));
+  $('titleOnline').innerHTML = 'в сети: ' + esc(String(online || 0));
+  if (!list) return;
+  if (!users || !users.length) {
+    list.innerHTML = '<li class="hint" style="cursor:default;">Никого нет</li>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < users.length; i++) {
+    var u = users[i];
+    html += '<li onclick="mention(\'' + esc(u).replace(/'/g, '\\\'') + '\')" title="Обратиться"><span class="dot"></span><span class="un" style="color:' + colorFor(u) + '; font-weight:' + (u === NICK ? 'bold' : 'normal') + ';">' + esc(u) + '</span></li>';
+  }
+  list.innerHTML = html;
+}
+function schedulePoll(delay) {
+  if (POLL_TIMER) clearTimeout(POLL_TIMER);
+  POLL_TIMER = setTimeout(function () { POLL_TIMER = null; poll(false); }, delay || 2200);
+}
+function poll(isInit) {
+  var myRoom = ROOM;
+  var since = isInit ? 0 : LAST_ID;
+  var url = 'chat.php?action=poll&room=' + encodeURIComponent(myRoom) +
+            '&nick=' + encodeURIComponent(NICK) + '&since=' + since;
+  if (TOKEN) url += '&token=' + encodeURIComponent(TOKEN);
+  jsonp(url, function (err, data) {
+    if (myRoom !== ROOM) return;
+    if (err || !data || !data.ok) {
+      setStatus(err ? 'Нет связи с чатом. Пробую снова…' : ('Ошибка чата: ' + (data && data.error ? data.error : 'неизвестная')));
+      schedulePoll(3000);
+      return;
+    }
+    if (TOKEN && data.authOk === false) {
+      clearAuth('');
+      setStatus('Вход в чат устарел. Войдите снова или смените ник на свободный.');
+    } else if (data.me) {
+      var changed = !ME || ME.nick !== data.me.nick || ME.email !== data.me.email || !!ME.is_admin !== !!data.me.is_admin;
+      ME = data.me;
+      if (ME.nick !== NICK) { NICK = ME.nick; saveNick(NICK); if ($('nickInput')) $('nickInput').value = NICK; }
+      if (changed) renderAccBox();
+    }
+    var newCan = !!data.canAdmin;
+    if (CAN_ADMIN !== null && CAN_ADMIN !== newCan) {
+      CAN_ADMIN = newCan;
+      setStatus('');
+      poll(true);
+      return;
+    }
+    CAN_ADMIN = newCan;
+    if (data.rooms && data.rooms.length) {
+      var roomBefore = ROOM;
+      applyRooms(data.rooms, data.room);
+      if (ROOM !== roomBefore) { poll(true); return; }
+    } else if (data.room && data.room !== ROOM) {
+      ROOM = data.room;
+      for (var ri = 0; ri < ROOM_IDS.length; ri++) { var ra = $('room-' + ROOM_IDS[ri]); if (ra) ra.className = (ROOM_IDS[ri] === ROOM) ? 'active' : ''; }
+      var ctEl = $('chatTitle');
+      if (ctEl) ctEl.innerHTML = 'Чат@soap &mdash; ' + esc(ROOM_TITLES[ROOM] || ROOM) + ' <span class="right" id="titleOnline">в сети: 0</span>';
+      poll(true);
+      return;
+    }
+    var clear = Number(data.clear || 0);
+    if (!isInit && LAST_CLEAR !== null && clear !== LAST_CLEAR) {
+      LAST_CLEAR = clear;
+      setStatus('');
+      poll(true);
+      return;
+    }
+    LAST_CLEAR = clear;
+    setStatus('');
+    renderUsers(data.users || [], data.online || 0);
+    var log = $('log');
+    if (isInit) {
+      SEEN = {};
+      LAST_ID = 0;
+      log.innerHTML = '';
+      if (!data.messages || !data.messages.length) {
+        log.innerHTML = '<div class="sys">Сообщений пока нет — начните разговор первым!</div>';
+      }
+    }
+    var msgs = data.messages || [];
+    for (var i = 0; i < msgs.length; i++) appendMessage(msgs[i]);
+    if (data.deleted && data.deleted.length) {
+      removeMessageNodes(data.deleted);
+      if (log.getElementsByTagName('div').length <= 1) logEmptyIfNeeded();
+    }
+    if (data.lastId && data.lastId > LAST_ID) LAST_ID = data.lastId;
+    if (isInit) scrollBottom(true);
+    schedulePoll(2200);
+  });
+}
+var ROOMS_SIG = '';
+function applyRooms(rooms, serverRoom) {
+  var t = {}, ids = [], sig = '';
+  for (var i = 0; i < rooms.length; i++) {
+    var r = rooms[i];
+    if (!r || !r.code) continue;
+    t[r.code] = r.title || r.code;
+    ids.push(r.code);
+    sig += r.code + '\u0001' + t[r.code] + '\u0002';
+  }
+  if (!ids.length) return;
+  var cur = (serverRoom && t[serverRoom]) ? serverRoom : (t[ROOM] ? ROOM : ids[0]);
+  if (sig === ROOMS_SIG && cur === ROOM) return;
+  ROOM = cur;
+  ROOM_TITLES = t;
+  ROOM_IDS = ids;
+  ROOMS_SIG = sig;
+  var ul = $('roomList');
+  if (ul) {
+    var h = '';
+    for (var j = 0; j < ids.length; j++) {
+      h += '<li><a href="#' + ids[j] + '" id="room-' + ids[j] + '"' + (ids[j] === cur ? ' class="active"' : '') +
+           ' onclick="return switchRoom(\'' + ids[j] + '\');">' + esc(t[ids[j]]) + '</a></li>';
+    }
+    ul.innerHTML = h;
+  }
+  var ct = $('chatTitle');
+  if (ct) ct.innerHTML = 'Чат@soap &mdash; ' + esc(t[cur]) + ' <span class="right" id="titleOnline">в сети: 0</span>';
+}
+function switchRoom(room) {
+  if (!ROOM_TITLES[room]) room = 'general';
+  if (ROOM === room) return false;
+  ROOM = room;
+  if (POLL_TIMER) { clearTimeout(POLL_TIMER); POLL_TIMER = null; }
+  for (var i = 0; i < ROOM_IDS.length; i++) {
+    var a = $('room-' + ROOM_IDS[i]);
+    if (a) a.className = (ROOM_IDS[i] === room) ? 'active' : '';
+  }
+  $('chatTitle').innerHTML = 'Чат@soap &mdash; ' + esc(ROOM_TITLES[room]) + ' <span class="right" id="titleOnline">в сети: 0</span>';
+  $('log').innerHTML = '<div class="sys">Загрузка сообщений&hellip;</div>';
+  $('userList').innerHTML = '<li class="hint" style="cursor:default;">Загрузка&hellip;</li>';
+  setStatus('');
+  poll(true);
+  try { $('chatText').focus(); } catch (e) {}
+  return false;
+}
+function applyNick() {
+  if (ME) {
+    setStatus('Ник «' + ME.nick + '» закреплён за аккаунтом. Чтобы сменить ник, выйдите из аккаунта.');
+    if ($('nickInput')) $('nickInput').value = ME.nick;
+    return false;
+  }
+  var inp = $('nickInput');
+  var n = inp ? trim(inp.value) : '';
+  if (!/^[\w\u0400-\u04FF .\-]{2,20}$/.test(n)) {
+    setStatus('Ник: 2–20 символов (буквы, цифры, пробел, _ . -)');
+    return false;
+  }
+  NICK = n;
+  saveNick(NICK);
+  if (inp) inp.value = NICK;
+  setStatus('');
+  if (POLL_TIMER) { clearTimeout(POLL_TIMER); POLL_TIMER = null; }
+  poll(false);
+  return false;
+}
+function sendMessage() {
+  if (SENDING) return false;
+  var inp = $('chatText');
+  var text = inp ? trim(inp.value) : '';
+  if (!text) { try { inp.focus(); } catch (e) {} return false; }
+  if (text.length > 400) { setStatus('Слишком длинное сообщение (макс. 400 символов)'); return false; }
+  if (!NICK) { NICK = genNick(); saveNick(NICK); if ($('nickInput')) $('nickInput').value = NICK; }
+  SENDING = true;
+  var btn = $('sendBtn'); if (btn) btn.disabled = true;
+  var myRoom = ROOM;
+  var url = 'chat.php?action=send&room=' + encodeURIComponent(myRoom) +
+            '&nick=' + encodeURIComponent(NICK) + '&text=' + encodeURIComponent(text) +
+            (TOKEN ? '&token=' + encodeURIComponent(TOKEN) : '');
+  jsonp(url, function (err, data) {
+    SENDING = false;
+    if (btn) btn.disabled = false;
+    if (myRoom !== ROOM) return;
+    if (err || !data || !data.ok) {
+      setStatus((data && data.error) ? data.error : 'Не удалось отправить сообщение');
+      return;
+    }
+    setStatus('');
+    if (inp) inp.value = '';
+    if (data.message) {
+      appendMessage(data.message);
+      if (data.message.id > LAST_ID) LAST_ID = data.message.id;
+      scrollBottom(true);
+    }
+    try { inp.focus(); } catch (e) {}
+  });
+  return false;
+}
+
+function initChat() {
+  TOKEN = lsGet('soap_chat_token');
+  NICK = getSavedNick();
+  if (TOKEN) {
+    var savedAuthNick = lsGet('soap_chat_authnick');
+    if (savedAuthNick) NICK = savedAuthNick;
+  }
+  if (!NICK) { NICK = genNick(); saveNick(NICK); }
+  if ($('nickInput')) $('nickInput').value = NICK;
+  renderAccBox();
+  buildSmileBar();
+  var hr = String(window.location.hash || '').replace('#', '');
+  if (/^[a-z0-9_-]{1,20}$/.test(hr) && hr !== ROOM) {
+    ROOM = hr;
+    for (var ri = 0; ri < ROOM_IDS.length; ri++) { var ra = $('room-' + ROOM_IDS[ri]); if (ra) ra.className = (ROOM_IDS[ri] === hr) ? 'active' : ''; }
+    $('chatTitle').innerHTML = 'Чат@soap &mdash; ' + esc(ROOM_TITLES[hr] || hr) + ' <span class="right" id="titleOnline">в сети: 0</span>';
+  }
+  var log = $('log');
+  if (log) {
+    log.onclick = function (ev) {
+      ev = ev || window.event;
+      var t = ev.target || ev.srcElement;
+      if (t && t.className && String(t.className).indexOf('delMsg') !== -1) return;
+      try { $('chatText').focus(); } catch (e) {}
+    };
+  }
+  if (TOKEN) poll(true);
+  else trySso(function () { poll(true); });
+}
+window.onhashchange = function () {
+  var h = String(window.location.hash || '').replace('#', '');
+  if (ROOM_TITLES[h]) switchRoom(h);
+};
+if (window.addEventListener) window.addEventListener('DOMContentLoaded', initChat, false);
+else if (window.attachEvent) window.attachEvent('onload', initChat);
+else window.onload = initChat;
+</script>
+</body>
+</html>

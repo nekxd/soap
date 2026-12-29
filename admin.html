@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Админ-панель@soap</title>
+<link rel="shortcut icon" href="assets/img/ii/r/favicon.ico" type="image/x-icon" />
+<link rel="stylesheet" type="text/css" href="assets/css/soap_mail.css" />
+<link rel="stylesheet" type="text/css" href="assets/css/topbar.css" />
+<link rel="stylesheet" type="text/css" href="assets/css/page.css" />
+</head>
+<body>
+<script type="text/javascript" src="assets/js/topbar.js"></script>
+
+<!-- Top Blue Header -->
+<div class="pg-header"><div class="pg-header-inner">
+  <a href="index.html" class="pg-logo"><img src="assets/img/logo.gif" alt="@ soap" /></a>
+  <div class="pg-nav"><a href="index.html">Главная</a><a href="search.html">Поиск</a><a href="chat.html">Чат</a><a href="soft.html">Софт</a><a href="https://openvk.org/" target="_blank">OpenVK</a><a href="https://mrim.su/" target="_blank">Renaissance</a><a href="about.html">О компании</a><a href="help.html">Помощь</a></div>
+</div></div>
+<div class="pg-crumbs"><div class="pg-crumbs-inner"><a href="index.html">Главная</a> &raquo; <span>Админ-панель</span></div></div>
+
+<div id="wrap">
+
+  <!-- LOGIN -->
+  <div id="loginView" style="display:none;">
+    <div class="box" style="max-width:430px; margin:20px auto;">
+      <h3>Вход в админ-панель</h3>
+      <div class="in authForm">
+        <p class="authTitle">Администрирование soap</p>
+        <div class="hint">Доступ только для администратора сайта. После входа доступны управление чатом, пользователями и банами.</div>
+        <form action="#" onsubmit="return adminLogin();" style="margin:0;">
+          <label for="admEmail">Логин администратора</label>
+          <input type="text" id="admEmail" maxlength="60" autocomplete="username" />
+          <label for="admPass">Пароль</label>
+          <input type="password" id="admPass" maxlength="72" autocomplete="current-password" />
+          <div class="row"><button type="submit" class="btn" id="admLoginBtn">Войти</button> <a href="index.html" style="font-size:12px; margin-left:8px;">На главную</a></div>
+          <div class="err" id="admLoginErr"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL -->
+  <div id="panelView" style="display:none;">
+    <div class="box">
+      <div class="in" style="overflow:hidden;">
+        <span style="float:left; font-size:12px;">Вы вошли как <b id="admWho"></b></span>
+        <span style="float:right;"><button type="button" class="btn small gray" onclick="adminLogout();">Выйти</button></span>
+      </div>
+    </div>
+    <div class="tabs" id="admTabs">
+      <a href="#" id="tab-overview" class="active" onclick="return switchTab('overview');">Обзор</a>
+      <a href="#" id="tab-accounts" onclick="return switchTab('accounts');">Аккаунты</a>
+      <a href="#" id="tab-chat" onclick="return switchTab('chat');">Чат</a>
+      <a href="#" id="tab-bans" onclick="return switchTab('bans');">Баны</a>
+      <a href="#" id="tab-maintenance" onclick="return switchTab('maintenance');">Тех. перерыв</a>
+    </div>
+    <div id="adminContent"><div class="box"><div class="empty">Загрузка&hellip;</div></div></div>
+  </div>
+
+</div>
+
+<script type="text/javascript">
+var ADMIN = null;
+var TAB = (window.location.hash === '#maintenance') ? 'maintenance' : 'overview';
+var CURRENT_ROOM = 'general';
+var XHR_SEQ = 0;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function trim(s) { return String(s == null ? '' : s).replace(/^\s+|\s+$/g, ''); }
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function fmtDate(ts) {
+  if (!ts) return '';
+  var d = new Date(ts * 1000);
+  return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function fmtSize(b) {
+  b = Number(b) || 0;
+  if (b < 1024) return b + ' Б';
+  if (b < 1048576) return (b / 1024).toFixed(1) + ' КБ';
+  return (b / 1048576).toFixed(2) + ' МБ';
+}
+function setText(id, text) { var el = $(id); if (el) el.textContent = text; }
+
+function api(action, data, cb) {
+  var body = 'action=' + encodeURIComponent(action);
+  if (data) {
+    for (var k in data) {
+      if (data.hasOwnProperty(k) && data[k] !== undefined && data[k] !== null) {
+        body += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(String(data[k]));
+      }
+    }
+  }
+  var done = false;
+  function finish(err, obj) {
+    if (done) return; done = true;
+    cb(err, obj);
+  }
+  try {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', 'admin.php', true);
+    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+    xhr.withCredentials = true;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      var obj = null;
+      try { obj = JSON.parse(xhr.responseText); } catch (e) {}
+      if (!obj) { finish(new Error('Некорректный ответ сервера (' + xhr.status + ')')); return; }
+      finish(null, obj);
+    };
+    xhr.onerror = function () { finish(new Error('Нет связи с сервером')); };
+    xhr.send(body);
+  } catch (e) { finish(e); }
+}
+
+function showLogin(msg) {
+  ADMIN = null;
+  $('panelView').style.display = 'none';
+  $('loginView').style.display = 'block';
+  setText('admLoginErr', msg || '');
+}
+function showPanel(acc) {
+  ADMIN = acc;
+  $('loginView').style.display = 'none';
+  $('panelView').style.display = 'block';
+  setText('admWho', acc.email + (acc.is_admin ? ' (администратор)' : ''));
+  switchTab(TAB);
+}
+function adminLogin() {
+  var email = trim($('admEmail').value), pass = $('admPass').value;
+  setText('admLoginErr', '');
+  if (!email || !pass) { setText('admLoginErr', 'Введите логин и пароль'); return false; }
+  var btn = $('admLoginBtn'); btn.disabled = true;
+  api('login', {email: email, password: pass}, function (err, res) {
+    btn.disabled = false;
+    if (err) { setText('admLoginErr', err.message); return; }
+    if (!res.ok) { setText('admLoginErr', res.error || 'Ошибка входа'); return; }
+    $('admPass').value = '';
+    showPanel(res.account);
+  });
+  return false;
+}
+function adminLogout() {
+  api('logout', {}, function () { showLogin(''); });
+}
+function resetAdmin() { showLogin('Сессия администратора истекла. Войдите снова.'); }
+
+function switchTab(tab) {
+  TAB = tab;
+  var ids = ['overview', 'accounts', 'chat', 'bans', 'maintenance'];
+  for (var i = 0; i < ids.length; i++) {
+    var el = $('tab-' + ids[i]); if (el) el.className = (ids[i] === tab) ? 'active' : '';
+  }
+  loadTab(tab);
+  return false;
+}
+function loadTab(tab) {
+  $('adminContent').innerHTML = '<div class="box"><div class="empty">Загрузка&hellip;</div></div>';
+  if (tab === 'overview') loadOverview();
+  else if (tab === 'accounts') loadAccounts();
+  else if (tab === 'chat') loadChat();
+  else if (tab === 'bans') loadBans();
+  else if (tab === 'maintenance') loadMaintenance();
+}
+
+/* ---------- MAINTENANCE ---------- */
+function loadMaintenance() {
+  api('maintenance_get', {}, function (err, res) {
+    if (err) { $('adminContent').innerHTML = '<div class="box"><div class="empty">' + esc(err.message) + '</div></div>'; return; }
+    if (!res.ok) { if (res.auth === false) resetAdmin(); return; }
+    var m = res.maintenance || {};
+    var html = '<div class="box"><h3>Технический перерыв</h3><div class="in" style="font-size:12px; line-height:1.7em;">';
+    if (m.on) {
+      html += '<p><b style="color:#c0392b;">Сейчас сайт закрыт на тех. перерыв.</b> Включил ' + esc(m.by) + ', ' + esc(fmtDate(m.since)) + '.</p>'
+        + '<p>Посетители видят страницу «Опа!». Администраторы, вошедшие в аккаунт, видят сайт как обычно с красной полосой сверху.</p>'
+        + '<p><button type="button" class="btn" onclick="setMaintenance(0);">Выключить тех. перерыв</button></p>';
+    } else {
+      html += '<p>Сайт работает в обычном режиме.</p>'
+        + '<p>При включении все страницы сайта будут открывать страницу «Опа! soap временно находится в офлайне» со ссылками на Telegram и OpenVK. Админка и страница входа остаются доступны.</p>'
+        + '<p><button type="button" class="btn" onclick="setMaintenance(1);">Включить тех. перерыв</button></p>';
+    }
+    html += '<p><a href="offline.html?preview=1" target="_blank">Посмотреть страницу перерыва</a></p></div></div>';
+    $('adminContent').innerHTML = html;
+  });
+}
+function setMaintenance(on) {
+  var go = function () {
+    api('maintenance_set', {on: on ? 1 : 0}, function (err, res) {
+      if (err) { soapAlert(err.message); return; }
+      if (!res.ok) { soapAlert(res.error || 'Ошибка'); return; }
+      loadMaintenance();
+    });
+  };
+  if (on) soapConfirm('Закрыть сайт на технический перерыв? Посетители увидят страницу «Опа!».', go, {title: 'Тех. перерыв', okText: 'Включить'});
+  else go();
+}
+
+/* ---------- OVERVIEW ---------- */
+function loadOverview() {
+  api('stats', {}, function (err, res) {
+    if (err) { $('adminContent').innerHTML = '<div class="box"><div class="empty">' + esc(err.message) + '</div></div>'; return; }
+    if (!res.ok) { if (res.auth === false) resetAdmin(); return; }
+    var s = res.stats;
+    var cards = [
+      ['Аккаунтов', s.accounts], ['Ников занято', s.nicks],
+      ['Занято чатом', s.chat_messages], ['В сети в чате', s.chat_online],
+      ['Блокировок', s.banned], ['Бан ников', s.nick_bans], ['Бан IP', s.ip_bans]
+    ];
+    var html = '<div class="box"><h3>Сводка сайта</h3><div class="in"><div class="statsGrid">';
+    for (var i = 0; i < cards.length; i++) {
+      html += '<div class="statCard"><div class="num">' + esc(String(cards[i][1])) + '</div><div class="lbl">' + esc(cards[i][0]) + '</div></div>';
+      if (i === 3) html += '</div><div class="statsGrid" style="margin-top:8px;">';
+    }
+    html += '</div></div></div>';
+    html += '<div class="box"><h3>Сейчас в чате</h3><div class="in" style="font-size:12px;">';
+    if (s.online_users && s.online_users.length) html += esc(s.online_users.join(', '));
+    else html += '<span class="muted">В чате никого нет.</span>';
+    html += '</div></div>';
+    html += '<div class="box"><h3>Разделы админки</h3><div class="in" style="font-size:12px; line-height:1.8em;">'
+      + '<a href="#" onclick="return switchTab(\'accounts\');">Аккаунты</a> &mdash; список аккаунтов @soap.mail, блокировка и удаление.<br />'
+      + '<a href="#" onclick="return switchTab(\'chat\');">Чат</a> &mdash; комнаты (добавление, переименование, удаление), сообщения, удаление отдельных сообщений и очистка.<br />'
+      + '<a href="#" onclick="return switchTab(\'bans\');">Баны</a> &mdash; блокировка ников и IP-адресов в чате.</div></div>';
+    $('adminContent').innerHTML = html;
+  });
+}
+
+/* ---------- ACCOUNTS ---------- */
+function loadAccounts() {
+  api('accounts', {}, function (err, res) {
+    if (err) { $('adminContent').innerHTML = '<div class="box"><div class="empty">' + esc(err.message) + '</div></div>'; return; }
+    if (!res.ok) { if (res.auth === false) resetAdmin(); return; }
+    var list = res.accounts || [];
+    var html = '<div class="box"><h3>Аккаунты (' + list.length + ')</h3><div class="in" style="padding:0; overflow-x:auto;">';
+    if (!list.length) html += '<div class="empty">Аккаунтов пока нет.</div>';
+    else {
+      html += '<table class="dataTable"><tr><th>Логин</th><th>Ник в чате</th><th>Статус</th><th>Создан</th><th>Действия</th></tr>';
+      for (var i = 0; i < list.length; i++) {
+        var a = list[i];
+        var badges = '';
+        if (a.is_admin) badges += '<span class="badge ok">админ</span>';
+        if (a.banned) badges += '<span class="badge err">заблокирован</span>'; else badges += '<span class="badge">активен</span>';
+        if (a.has_chat_token) badges += '<span class="badge">в чате</span>';
+        html += '<tr><td><b>' + esc(a.email) + '</b>' + (a.ban_reason ? '<div class="hint">Причина: ' + esc(a.ban_reason) + '</div>' : '') + '</td>'
+          + '<td>' + (a.nick ? esc(a.nick) : '<span class="muted">нет</span>') + '</td>'
+          + '<td>' + badges + '</td>'
+          + '<td>' + esc(fmtDate(a.created)) + '</td>'
+          + '<td>'
+          + (a.is_admin ? '' : (a.banned
+              ? '<button type="button" class="btn small gray" onclick="setBan(\'' + esc(a.email) + '\',0);">Разбанить</button> '
+              : '<button type="button" class="btn small red" onclick="setBan(\'' + esc(a.email) + '\',1);">Забанить</button> '))
+          + (a.is_admin ? '' : '<button type="button" class="btn small red" onclick="deleteAccount(\'' + esc(a.email) + '\');">Удалить</button>')
+          + '</td></tr>';
+      }
+      html += '</table>';
+    }
+    html += '</div></div>';
+    $('adminContent').innerHTML = html;
+  });
+}
+function setBan(email, ban) {
+  if (ban) {
+    soapPrompt('Причина блокировки ' + email + ':', 'Нарушение правил', function (reason) {
+      if (reason !== null) setBanGo(email, ban, reason);
+    }, {title: 'Блокировка аккаунта', okText: 'Заблокировать', maxLength: 200});
+  } else soapConfirm('Разблокировать ' + email + '?', function () { setBanGo(email, ban, ''); }, {title: 'Разблокировка'});
+}
+function setBanGo(email, ban, reason) {
+  api('account_ban', {email: email, ban: ban ? 1 : 0, reason: reason || ''}, function (err, res) {
+    if (err) { soapAlert(err.message); return; }
+    if (!res.ok) { soapAlert(res.error || 'Ошибка'); return; }
+    loadAccounts();
+  });
+}
+function deleteAccount(email) {
+  soapConfirm('Удалить аккаунт ' + email + ' вместе с закреплённым ником? Это действие необратимо.', function () {
+  api('account_delete', {email: email}, function (err, res) {
+    if (err) { soapAlert(err.message); return; }
+    if (!res.ok) { soapAlert(res.error || 'Ошибка'); return; }
+    loadAccounts();
+  });
+  }, {title: 'Удаление аккаунта', okText: 'Да'});
+}
+
+/* ---------- CHAT ---------- */
+var ADM_ROOMS = {};
+function loadChat() {
+  api('chat_rooms', {}, function (err, res) {
+    if (err) { $('adminContent').innerHTML = '<div class="box"><div class="empty">' + esc(err.message) + '</div></div>'; return; }
+    if (!res.ok) { if (res.auth === false) resetAdmin(); return; }
+    var rooms = res.rooms || [];
+    ADM_ROOMS = {};
+    var found = false;
+    for (var i = 0; i < rooms.length; i++) {
+      ADM_ROOMS[rooms[i].code] = rooms[i].title;
+      if (rooms[i].code === CURRENT_ROOM) found = true;
+    }
+    if (!found && rooms.length) CURRENT_ROOM = rooms[0].code;
+    var html = '<div class="box"><h3>Комнаты чата (' + rooms.length + ')</h3><div class="in">';
+    for (var j = 0; j < rooms.length; j++) {
+      var r = rooms[j];
+      html += '<button type="button" class="btn small' + (r.code === CURRENT_ROOM ? '' : ' gray') + '" style="margin:0 6px 6px 0;" onclick="selectChatRoom(\'' + esc(r.code) + '\');">' + esc(r.title) + ' (' + r.count + ')</button>';
+    }
+    html += '<div style="border-top:1px solid #e6edf5; margin-top:6px; padding-top:8px;">'
+      + '<b>Добавить комнату:</b> '
+      + 'Код: <input type="text" id="newRoomCode" maxlength="20" placeholder="games" style="width:100px;" /> '
+      + 'Название: <input type="text" id="newRoomTitle" maxlength="40" placeholder="Игры" style="width:170px;" /> '
+      + '<button type="button" class="btn small" onclick="addChatRoom();">Добавить</button>'
+      + '<div class="hint" style="margin-top:4px;">Код — латиница в нижнем регистре, цифры, _ и - (2–20 символов). По этому коду открывается комната: chat.html#' + 'код. Комната появится в чате сразу после добавления.</div>'
+      + '</div></div></div>';
+    html += '<div class="box"><h3>Управление комнатами</h3><div class="in" style="padding:0; overflow-x:auto;">';
+    html += '<table class="dataTable"><tr><th>Название</th><th>Код</th><th>Сообщений</th><th>Последнее сообщение</th><th>Действия</th></tr>';
+    for (var k = 0; k < rooms.length; k++) {
+      var rm = rooms[k];
+      var last = rm.last ? (rm.last.nick ? rm.last.nick + ': ' + rm.last.text : rm.last.text) : '';
+      html += '<tr><td><b>' + esc(rm.title) + '</b></td>'
+        + '<td class="muted">#' + esc(rm.code) + '</td>'
+        + '<td>' + rm.count + '</td>'
+        + '<td class="hint">' + (last ? esc(last) : '<span class="muted">—</span>') + '</td>'
+        + '<td><button type="button" class="btn small gray" onclick="renameChatRoom(\'' + esc(rm.code) + '\');">Переименовать</button> '
+        + (rm.code === 'general' ? '<span class="hint">основная</span>'
+            : '<button type="button" class="btn small red" onclick="deleteChatRoom(\'' + esc(rm.code) + '\');">Удалить</button>')
+        + '</td></tr>';
+    }
+    html += '</table></div></div>';
+    html += '<div id="chatPanel"><div class="box"><div class="empty">Загрузка сообщений&hellip;</div></div></div>';
+    $('adminContent').innerHTML = html;
+    loadChatMessages(CURRENT_ROOM);
+  });
+}
+function addChatRoom() {
+  var codeEl = $('newRoomCode'), titleEl = $('newRoomTitle');
+  var code = codeEl ? codeEl.value.replace(/^\s+|\s+$/g, '') : '';
+  var title = titleEl ? titleEl.value.replace(/^\s+|\s+$/g, '') : '';
+  if (!code || !title) { soapAlert('Заполните код и название комнаты.'); return; }
+  api('room_add', {code: code, title: title}, function (err, res) {
+    if (err) { soapAlert(err.message); return; }
+    if (!res.ok) { soapAlert(res.error || 'Ошибка'); return; }
+    CURRENT_ROOM = res.code;
+    loadChat();
+  });
+}
+function renameChatRoom(code) {
+  soapPrompt('Новое название комнаты «' + code + '»:', ADM_ROOMS[code] || code, function (title) {
+    if (title === null) return;
+    title = title.replace(/^\s+|\s+$/g, '');
+    if (!title) { soapAlert('Название не может быть пустым.'); return; }
+    api('room_edit', {code: code, title: title}, function (err, res) {
+      if (err) { soapAlert(err.message); return; }
+      if (!res.ok) { soapAlert(res.error || 'Ошибка'); return; }
+      loadChat();
+    });
+  }, {title: 'Переименование комнаты', okText: 'Сохранить', maxLength: 40});
+}
+function deleteChatRoom(code) {
+  var title = ADM_ROOMS[code] || code;
+  soapConfirm('Удалить комнату «' + title + '» со всеми сообщениями? Отменить будет нельзя.', function () {
+    api('room_del', {code: code}, function (err, res) {
+      if (err) { soapAlert(err.message); return; }
+      if (!res.ok) { soapAlert(res.error || 'Ошибка'); return; }
+      if (CURRENT_ROOM === code) CURRENT_ROOM = 'general';
+      loadChat();
+    });
+  }, {title: 'Удаление комнаты', okText: 'Удалить'});
+}
+function selectChatRoom(room) { CURRENT_ROOM = room; loadChat(); return false; }
+function loadChatMessages(room) {
+  api('chat_messages', {room: room}, function (err, res) {
+    if (err) { $('chatPanel').innerHTML = '<div class="box"><div class="empty">' + esc(err.message) + '</div></div>'; return; }
+    if (!res.ok) { soapAlert(res.error || 'Ошибка'); return; }
+    var msgs = res.messages || [], online = res.online || [];
+    var html = '<div class="box"><div class="mailToolbar"><div class="left">Комната «' + esc(res.title) + '» &mdash; сообщений: ' + msgs.length + '</div>'
+      + '<div class="right"><button type="button" class="btn small" onclick="loadChatMessages(\'' + esc(room) + '\');">Обновить</button> <button type="button" class="btn small red" onclick="clearChatRoom(\'' + esc(room) + '\');">Очистить комнату</button></div></div>';
+    html += '<div class="in" style="border-bottom:1px solid #e6edf5; font-size:12px;"><b>В сети (' + online.length + '):</b> ' + (online.length ? esc((function(){ var a=[]; for (var i=0;i<online.length;i++) a.push(online[i].nick); return a.join(', '); })()) : '<span class="muted">никого</span>') + '</div>';
+    if (!msgs.length) html += '<div class="empty">В комнате нет сообщений.</div>';
+    else {
+      for (var i = 0; i < msgs.length; i++) {
+        var m = msgs[i];
+        html += '<div class="chatMsg"><button type="button" class="btn small red delBtn" onclick="deleteChatMessage(\'' + esc(room) + '\',' + Number(m.id) + ');">Удалить</button>'
+          + '<span class="tm">[' + esc(m.time || fmtDate(m.t)) + ' #' + Number(m.id) + ']</span> <span class="nk">' + esc(m.nick) + '</span>'
+          + (m.reg ? ' <span class="badge ok">аккаунт</span>' : ' <span class="badge">гость</span>') + ': <span>' + esc(m.text) + '</span></div>';
+      }
+    }
+    html += '</div>';
+    $('chatPanel').innerHTML = html;
+  });
+}
+function deleteChatMessage(room, id) {
+  soapConfirm('Удалить сообщение #' + id + '?', function () {
+  api('chat_delete', {room: room, id: id}, function (err, res) {
+    if (err) { soapAlert(err.message); return; }
+    if (!res.ok) { soapAlert(res.error || 'Ошибка'); return; }
+    loadChatMessages(room);
+  });
+  }, {title: 'Удаление сообщения', okText: 'Да'});
+}
+function clearChatRoom(room) {
+  soapConfirm('Очистить всю комнату «' + room + '»? Сообщения будут удалены у всех пользователей.', function () {
+  api('chat_clear', {room: room}, function (err, res) {
+    if (err) { soapAlert(err.message); return; }
+    if (!res.ok) { soapAlert(res.error || 'Ошибка'); return; }
+    loadChat();
+  });
+  }, {title: 'Очистка комнаты', okText: 'Да'});
+}
+
+/* ---------- BANS ---------- */
+function loadBans() {
+  api('bans', {}, function (err, res) {
+    if (err) { $('adminContent').innerHTML = '<div class="box"><div class="empty">' + esc(err.message) + '</div></div>'; return; }
+    if (!res.ok) { if (res.auth === false) resetAdmin(); return; }
+    var nicks = res.nicks || [], ips = res.ips || [];
+    var html = '<div class="box"><h3>Бан ников в чате</h3><div class="in">'
+      + '<form action="#" onsubmit="return addNickBan();" style="margin-bottom:8px; font-size:12px;">'
+      + 'Ник: <input type="text" id="banNickInput" maxlength="20" style="width:150px;" /> '
+      + 'Причина: <input type="text" id="banNickReason" maxlength="200" style="width:220px;" /> '
+      + '<button type="submit" class="btn small red">Забанить ник</button></form>';
+    if (!nicks.length) html += '<div class="hint">Забаненных ников нет.</div>';
+    else {
+      html += '<table class="dataTable"><tr><th>Ник</th><th>Причина</th><th>Когда</th><th></th></tr>';
+      for (var i = 0; i < nicks.length; i++) {
+        html += '<tr><td><b>' + esc(nicks[i].nick) + '</b></td><td>' + esc(nicks[i].reason || '—') + '</td><td>' + esc(fmtDate(nicks[i].t)) + '</td>'
+          + '<td><button type="button" class="btn small gray" data-key="' + esc(nicks[i].key) + '" onclick="removeNickBan(this.getAttribute(\'data-key\'));">Разбанить</button></td></tr>';
+      }
+      html += '</table>';
+    }
+    html += '</div></div>';
+    html += '<div class="box"><h3>Бан IP-адресов в чате</h3><div class="in">'
+      + '<form action="#" onsubmit="return addIpBan();" style="margin-bottom:8px; font-size:12px;">'
+      + 'IP: <input type="text" id="banIpInput" maxlength="45" style="width:150px;" /> '
+      + 'Причина: <input type="text" id="banIpReason" maxlength="200" style="width:220px;" /> '
+      + '<button type="submit" class="btn small red">Забанить IP</button></form>';
+    if (!ips.length) html += '<div class="hint">Забаненных IP нет.</div>';
+    else {
+      html += '<table class="dataTable"><tr><th>IP</th><th>Причина</th><th>Когда</th><th></th></tr>';
+      for (var j = 0; j < ips.length; j++) {
+        html += '<tr><td><b>' + esc(ips[j].ip) + '</b></td><td>' + esc(ips[j].reason || '—') + '</td><td>' + esc(fmtDate(ips[j].t)) + '</td>'
+          + '<td><button type="button" class="btn small gray" onclick="removeIpBan(\'' + esc(ips[j].ip) + '\');">Разбанить</button></td></tr>';
+      }
+      html += '</table>';
+    }
+    html += '</div></div>';
+    $('adminContent').innerHTML = html;
+  });
+}
+function addNickBan() {
+  var nick = trim($('banNickInput').value), reason = trim($('banNickReason').value);
+  if (!nick) { soapAlert('Введите ник'); return false; }
+  api('ban_nick', {nick: nick, reason: reason}, function (err, res) {
+    if (err) { soapAlert(err.message); return; }
+    if (!res.ok) { soapAlert(res.error || 'Ошибка'); return; }
+    loadBans();
+  });
+  return false;
+}
+function removeNickBan(key) {
+  soapConfirm('Разблокировать ник?', function () {
+  api('unban_nick', {key: key}, function (err, res) {
+    if (err) { soapAlert(err.message); return; }
+    loadBans();
+  });
+  }, {title: 'Разблокировка', okText: 'Да'});
+}
+function addIpBan() {
+  var ip = trim($('banIpInput').value), reason = trim($('banIpReason').value);
+  if (!ip) { soapAlert('Введите IP'); return false; }
+  api('ban_ip', {ip: ip, reason: reason}, function (err, res) {
+    if (err) { soapAlert(err.message); return; }
+    if (!res.ok) { soapAlert(res.error || 'Ошибка'); return; }
+    loadBans();
+  });
+  return false;
+}
+function removeIpBan(ip) {
+  soapConfirm('Разблокировать IP ' + ip + '?', function () {
+  api('unban_ip', {ip: ip}, function (err, res) {
+    if (err) { soapAlert(err.message); return; }
+    loadBans();
+  });
+  }, {title: 'Разблокировка', okText: 'Да'});
+}
+
+function initAdmin() {
+  api('session', {}, function (err, res) {
+    if (!err && res && res.ok) showPanel(res.account);
+    else showLogin('');
+  });
+}
+if (window.addEventListener) window.addEventListener('DOMContentLoaded', initAdmin, false);
+else if (window.attachEvent) window.attachEvent('onload', initAdmin);
+else window.onload = initAdmin;
+</script>
+</body>
+</html><!-- Footer -->
+<div class="pg-footer">
+<div class="pg-footer-nav">
+  <a href="index.html">Главная</a> &middot;
+  <a href="search.html">Поиск</a> &middot;
+  <a href="m.html">Мобильная версия</a> &middot;
+  <a href="chat.html">Чат</a> &middot;
+  <a href="about.html">О компании</a> &middot;
+  <a href="adv.html">Реклама</a> &middot;
+  <a href="help.html">Помощь</a> &middot;
+  <a href="https://openvk.org/soap" target="_blank">Группа в ОВК</a> &middot;
+  <a href="https://t.me/soap_fun" target="_blank">ТГ канал</a> &middot;
+  <a href="https://github.com/nekxd/soap" target="_blank">GitHub</a>
+</div>
+<div>&copy; Никита Яндиев (Nekich/ynd), 2025–2026</div>
+</div>
+
+

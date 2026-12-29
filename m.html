@@ -1,0 +1,334 @@
+<!DOCTYPE html PUBLIC "-//WAPFORUM//DTD XHTML Mobile 1.0//EN" "http://www.wapforum.org/DTD/xhtml-mobile10.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+  <title>Мобильная версия soap</title>
+  <link rel="icon" type="image/x-icon" href="assets/img/favicon.ico" />
+  <link rel="stylesheet" type="text/css" href="assets/css/mobile.css" />
+<link rel="stylesheet" type="text/css" href="assets/css/topbar.css" />
+</head>
+<body>
+<script type="text/javascript" src="assets/js/topbar.js"></script>
+  <!-- Top Blue Bar (PC logo + PC #00468c background) -->
+  <div class="m-header">
+    <a href="m.html"><img src="assets/img/logo.gif" alt="@ soap" width="236" height="55" border="0" /></a>
+  </div>
+
+  <!-- Sub Header Bar: OpenVK -->
+  <div class="m-subbar">
+    <div class="m-subbar-left">
+      <a href="https://openvk.org/" class="m-subbar-link">
+        <img src="assets/img/openvk_icon.png" width="16" height="16" alt="" />OpenVK
+      </a>
+      <a href="chat.html" class="m-subbar-link">Чат</a>
+    </div>
+  </div>
+
+  <!-- Search Form (Authentic Mail.ru 2010 style) -->
+  <div class="m-search-wrap">
+    <form action="search.html" method="get" style="margin:0; padding:0;" onsubmit="return checkMobileSearch(this);">
+      <div class="m-search-row">
+        <input type="text" name="q" id="mq" class="m-search-input" value="" autocomplete="off" placeholder="Поиск в Интернете" />
+        <input type="submit" value="Найти" class="m-search-btn" />
+        <a href="search.html" class="m-search-lens" title="Поиск в интернете"><img src="assets/img/ii/r/go/ico_lens.gif" alt="Поиск в интернете" width="15" height="12" border="0" /></a>
+      </div>
+    </form>
+    <div class="m-search-hints">
+      <span class="m-search-hints-t">Разделы:</span><a href="search.html?tab=site&amp;q=%D0%B8%D0%B3%D1%80%D1%8B">Игры</a><span class="m-search-sep">&middot;</span><a href="search.html?tab=site&amp;q=%D0%BF%D0%BE%D0%B3%D0%BE%D0%B4%D0%B0">Погода</a><span class="m-search-sep">&middot;</span><a href="chat.html">Чат</a>
+    </div>
+  </div>
+
+
+  <!-- Section: Главные новости (без фоток) -->
+  <div class="m-sec-title">Главные новости</div>
+  <div class="m-sec-content">
+    <div style="margin-bottom:6px; font-weight:bold;">
+      <a href="https://habr.com/ru/news/" id="m_top_news_link" style="font-size:12px; line-height:1.3; color:#1b5ea8;">Первые КамАЗы с гумпомощью из РФ прибыли к КПП на границе с Украиной</a>
+    </div>
+    <div id="m_news_bullets">
+      <div class="m-news-item"><a href="https://habr.com/ru/news/">Луганские ополченцы сбили два самолета силовиков</a></div>
+      <div class="m-news-item"><a href="https://habr.com/ru/news/">Туроператор «Авиачартер-ДВ» вернет деньги туристам</a></div>
+      <div class="m-news-item"><a href="https://habr.com/ru/news/">ФРГ, Украина, РФ и Франция обсудят в Берлине прекращение огня</a></div>
+      <div class="m-news-item"><a href="https://habr.com/ru/news/">Меркель требует от России объяснений</a></div>
+    </div>
+    <div class="m-news-cat"><b><a href="https://habr.com/ru/hubs/electronics/">Hi-tech</a></b> <a href="https://habr.com/ru/hubs/electronics/" id="m_news_hitech">Windows 9 появится уже в следующем месяце</a></div>
+  </div>
+
+  <!-- Section: Погода -->
+  <div class="m-sec-title">Погода <span id="m_city_title" style="font-weight:normal; font-size:11px; color:#555;">(Москва)</span> <a href="javascript:void(0)" onclick="if(window.changeWeatherCity)changeWeatherCity();" class="m-sec-sublink">сменить город</a></div>
+  <div class="m-sec-content">
+    <div class="m-weather-box">
+      <div class="m-weather-current">
+        <div>
+          <span class="m-weather-val" id="m_w_temp">+8°</span>
+          <img id="m_w_icon" src="assets/img/im/r/weather_new/pict_weather_big_11.gif" width="24" height="30" style="vertical-align:middle;" alt="" />
+        </div>
+        <div class="m-weather-label" id="m_w_label">небольшой дождь</div>
+      </div>
+      <div class="m-weather-details">
+        <div>Утром <span id="m_w_morn">+6°... +8°</span></div>
+        <div>Днем <span id="m_w_day">+8°... +10°</span></div>
+        <div><a href="http://weather.mail.ru/" id="m_w_tom">Завтра +7°... +9°</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section: Курсы валют -->
+  <div class="m-sec-title">Курсы валют</div>
+  <div class="m-sec-content">
+    <div class="m-currency-date" id="m_cbr_date">Сегодня, 17 авг</div>
+    <div class="m-currency-row">
+      <b>$</b> <span id="m_usd_val">36.0014</span> <span id="m_usd_delta" class="m-currency-delta-neg">-0.0381</span>
+    </div>
+    <div class="m-currency-row">
+      <b>€</b> <span id="m_eur_val">48.1231</span> <span id="m_eur_delta" class="m-currency-delta-neg">-0.0165</span>
+    </div>
+  </div>
+
+  <!-- Section: Игры (OpenVK игры с главной страницы) -->
+  <div class="m-sec-title"><a href="https://openvk.org/" style="color:#000; text-decoration:none;">Игры OpenVK</a></div>
+  <div class="m-sec-content">
+    <table width="100%" cellspacing="0" cellpadding="0" style="text-align:center;">
+      <tr>
+        <td style="width:25%; padding:2px;" valign="top">
+          <a href="https://openvk.org/app531" style="text-decoration:none;">
+            <img src="assets/img/custom/game_ctr.png" width="48" height="48" style="border:1px solid #ccc; border-radius:4px; display:block; margin:0 auto;" alt="Cut the Rope" />
+            <div style="font-size:10px; line-height:12px; margin-top:3px; color:#1b5ea8;">Cut the Rope</div>
+          </a>
+        </td>
+        <td style="width:25%; padding:2px;" valign="top">
+          <a href="https://openvk.org/app607" style="text-decoration:none;">
+            <img src="assets/img/custom/game_doom.jpg" width="48" height="48" style="border:1px solid #ccc; border-radius:4px; display:block; margin:0 auto;" alt="Doom" />
+            <div style="font-size:10px; line-height:12px; margin-top:3px; color:#1b5ea8;">Doom</div>
+          </a>
+        </td>
+        <td style="width:25%; padding:2px;" valign="top">
+          <a href="https://openvk.org/app578" style="text-decoration:none;">
+            <img src="assets/img/custom/game_djump.png" width="48" height="48" style="border:1px solid #ccc; border-radius:4px; display:block; margin:0 auto;" alt="Doodle Jump" />
+            <div style="font-size:10px; line-height:12px; margin-top:3px; color:#1b5ea8;">Doodle Jump</div>
+          </a>
+        </td>
+        <td style="width:25%; padding:2px;" valign="top">
+          <a href="https://openvk.org/app560" style="text-decoration:none;">
+            <img src="assets/img/custom/game_sosed.jpg" width="48" height="48" style="border:1px solid #ccc; border-radius:4px; display:block; margin:0 auto;" alt="Как достать соседа" />
+            <div style="font-size:10px; line-height:12px; margin-top:3px; color:#1b5ea8;">Как достать соседа</div>
+          </a>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Section: Программы для телефона -->
+  <div class="m-sec-title">Программы для телефона</div>
+  <div class="m-sec-content">
+    <div class="m-phone-apps">
+      <div class="m-app-row">
+        <a href="https://4pda.to/" target="_blank"><img src="assets/img/icons/4pda.png" alt="" onerror="if(this.src!='https://4pda.to/favicon.ico'){this.src='https://4pda.to/favicon.ico';}" /><span>4PDA</span></a>
+      </div>
+      <div class="m-app-row">
+        <a href="https://mrim.su/" target="_blank"><img src="assets/img/icons/agent.png" alt="" /><span>Renaissance</span></a>
+      </div>
+      <div class="m-app-row">
+        <a href="soft.html?store=oldmarket"><img src="assets/img/icons/oldmarket.png" onerror="if(this.src!='https://oldmarket.xyz/favicon.ico'){this.src='https://oldmarket.xyz/favicon.ico';}" alt="" /><span>OldMarket</span></a>
+      </div>
+      <div class="m-app-row">
+        <a href="soft.html?store=oddmarket"><img src="assets/img/icons/oldmarket.png" alt="" /><span>OddMarket (oddmarket.ct.ws)</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section: Все проекты (ПК ярлыки) -->
+  <div class="m-sec-title">Все проекты</div>
+  <div class="m-sec-content">
+    <table class="m-projects-grid">
+      <tr>
+        <td><a href="https://winarchive.org/" target="_blank"><img src="assets/img/icons/winarchive.png" alt="" /><span>WinArchive</span></a></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a href="https://yt-2009-setup--aqis1645654.replit.app/" target="_blank"><img src="assets/img/icons/yt2009.png" alt="" onerror="if(this.src!='https://yt-2009-setup--aqis1645654.replit.app/favicon.ico'){this.src='https://yt-2009-setup--aqis1645654.replit.app/favicon.ico';}" /><span>YouTube2009</span></a></td>
+        <td><a href="https://www.avito.ru/"><img src="assets/img/icons/torg.png" alt="" /><span>Авито</span></a></td>
+      </tr>
+      <tr>
+        <td colspan="2"><a href="https://www.google.com/maps"><img src="assets/img/icons/maps.png" alt="" /><span>Google Maps</span></a></td>
+      </tr>
+      <tr>
+        <td><a href="soft.html"><img src="assets/img/icons/oldmarket.png" alt="" /><span>Софт</span></a></td>
+        <td><a href="http://madebydimas.top" target="_blank"><img src="assets/img/icons/dimas.png" alt="" onerror="if(this.src!='http://madebydimas.top/favicon.ico'){this.src='http://madebydimas.top/favicon.ico';}" /><span>Дмитрий Стеклопакеты</span></a></td>
+      </tr>
+      <tr>
+        <td><a href="soft.html?store=oddmarket"><img src="assets/img/icons/oldmarket.png" alt="" /><span>OddMarket</span></a></td>
+        <td><a href="https://legacyvk.cloudpub.ru/" target="_blank"><img src="assets/img/custom/legacyvk_16.png" alt="" /><span>LegacyVK</span></a></td>
+      </tr>
+      <tr>
+        <td><a href="http://myintcountry.ru/" target="_blank"><img src="assets/img/icons/myintcountry.png" alt="" onerror="if(this.src!='http://myintcountry.ru/favicon.ico'){this.src='http://myintcountry.ru/favicon.ico';}" /><span>Моя Интернет Страна</span></a></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a href="http://faero.top/" target="_blank"><img src="assets/img/icons/faero.png" alt="" onerror="if(this.src!='http://faero.top/icons/favicon.gif'){this.src='http://faero.top/icons/favicon.gif';}" /><span>Faero.Top</span></a></td>
+        <td><a href="http://fm.faero.top/" target="_blank"><img src="assets/img/icons/faerofm.png" alt="" onerror="if(this.src!='http://fm.faero.top/icons/radio.gif'){this.src='http://fm.faero.top/icons/radio.gif';}" /><span>FaeroFM</span></a></td>
+      </tr>
+      <tr>
+        <td><a href="http://old.ynd.su/" target="_blank"><img src="assets/img/icons/nekxd.png" alt="" onerror="if(this.src!='http://old.ynd.su/oldfav.png'){this.src='http://old.ynd.su/oldfav.png';}" /><span>Био Яндиева</span></a></td>
+        <td><a href="soft.html?store=oldmarket"><img src="assets/img/icons/oldmarket.png" onerror="if(this.src!='https://oldmarket.xyz/favicon.ico'){this.src='https://oldmarket.xyz/favicon.ico';}" alt="" /><span>OldMarket</span></a></td>
+      </tr>
+      <tr>
+        <td><a href="http://old-dos.ru/" target="_blank"><img src="assets/img/icons/olddos.png" alt="" onerror="if(this.src!='https://old-dos.ru/favicon.ico'){this.src='https://old-dos.ru/favicon.ico';}" /><span>Old-DOS</span></a></td>
+        <td><a href="https://mrim.su/" target="_blank"><img src="assets/img/icons/agent.png" alt="" /><span>Renaissance</span></a></td>
+      </tr>
+      <tr>
+        <td><a href="https://windows93.net/" target="_blank"><img src="assets/img/icons/win93.ico" alt="" onerror="if(this.src!='https://windows93.net/favicon.ico'){this.src='https://windows93.net/favicon.ico';}" /><span>Windows 93</span></a></td>
+        <td><a href="https://windows96.net/" target="_blank"><img src="assets/img/icons/win96.png" alt="" onerror="if(this.src!='https://windows96.net/favicon.ico'){this.src='https://windows96.net/favicon.ico';}" /><span>Windows 96</span></a></td>
+      </tr>
+      <tr>
+        <td><a href="https://tools.dverso.io/bgremove/" target="_blank"><img src="assets/img/icons/bgremove.png" alt="" onerror="if(this.src!='https://tools.dverso.io/favicon.ico'){this.src='https://tools.dverso.io/favicon.ico';}" /><span>Background Remover</span></a></td>
+        <td><a href="https://www.gamedate.org/" target="_blank"><img src="assets/img/icons/gamedate.ico" alt="" onerror="if(this.src!='https://www.gamedate.org/favicon.ico'){this.src='https://www.gamedate.org/favicon.ico';}" /><span>Gamedate</span></a></td>
+      </tr>
+      <tr>
+        <td><a href="https://webamp.org/" target="_blank"><img src="assets/img/icons/webamp.ico" alt="" onerror="if(this.src!='https://webamp.org/favicon.ico'){this.src='https://webamp.org/favicon.ico';}" /><span>Webamp</span></a></td>
+        <td><a href="https://www.internetbumperstickers.com/" target="_blank"><img src="assets/img/icons/bumper.png" alt="" onerror="if(this.src!='https://www.google.com/s2/favicons?domain=www.internetbumperstickers.com&sz=32'){this.src='https://www.google.com/s2/favicons?domain=www.internetbumperstickers.com&sz=32';}" /><span>Internet Bumper</span></a></td>
+      </tr>
+      <tr>
+        <td><a href="https://360sona.com/" target="_blank"><img src="assets/img/icons/sona360.png" alt="" onerror="if(this.src!='https://360sona.com/docs/icon-32.png'){this.src='https://360sona.com/docs/icon-32.png';}" /><span>360 Sona</span></a></td>
+        <td><a href="https://corru.observer/" target="_blank"><img src="assets/img/icons/corru.gif" alt="" onerror="if(this.src!='https://corru.observer/img/fav.gif'){this.src='https://corru.observer/img/fav.gif';}" /><span>corru.observer</span></a></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Promotional Banner Rotator -->
+  <div id="mobileBanner" style="text-align:center; padding:8px 0; margin:6px 0; border-top:1px solid #e0e0e0; border-bottom:1px solid #e0e0e0;"></div>
+
+  <!-- Footer Navigation Links -->
+  <div class="m-footer">
+    <div><b>Главная</b> | <a href="https://openvk.org/">OpenVK</a> | <a href="chat.html">Чат</a></div>
+    <div><a href="https://openvk.org/soap">Сообщество</a> | <a href="https://t.me/soap_fun" target="_blank">ТГ канал</a></div>
+    <div><a href="about.html">О компании</a> | <a href="adv.html">Реклама</a> | <a href="help.html">Помощь</a></div>
+    <div><a href="index.html?full=1" onclick="try{sessionStorage.setItem('prefer_full','1');}catch(e){}">Полная версия</a></div>
+    <div style="color:#777; font-size:10px; margin-top:4px;">&copy; Никита Яндиев (Nekich/ynd), 2025–2026</div>
+  </div>
+
+  <script type="text/javascript" src="assets/js/common.js"></script>
+  <script type="text/javascript">
+  (function(){
+    window.checkMobileSearch = function(f) {
+      if (!f || !f.q || !f.q.value) return false;
+      var q = f.q.value.replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '');
+      if (!q) return false;
+      location.href = 'search.html?q=' + encodeURIComponent(q);
+      return false;
+    };
+    function setText(el, val) {
+      if (!el) return;
+      if ('innerText' in el) el.innerText = val;
+      else el.textContent = val;
+    }
+
+    // Banner rotator
+    if (window.initBannerRotator) {
+      window.initBannerRotator('mobileBanner', 6000);
+    }
+
+    // Weather loader
+    if (window.loadWeather) {
+      window.loadWeather(function(w){
+        if (!w) return;
+        var tempEl = document.getElementById('m_w_temp');
+        var iconEl = document.getElementById('m_w_icon');
+        var lblEl = document.getElementById('m_w_label');
+        var mornEl = document.getElementById('m_w_morn');
+        var dayEl = document.getElementById('m_w_day');
+        var tomEl = document.getElementById('m_w_tom');
+
+        function fmt(n) {
+          if (n === null || n === undefined || isNaN(n)) return '';
+          var v = Math.round(n);
+          return (v > 0 ? '+' : '') + v + '°';
+        }
+        function fmtR(min, max) {
+          if (min === null && max === null) return '';
+          if (min === null) return fmt(max);
+          if (max === null) return fmt(min);
+          var mn = Math.round(min), mx = Math.round(max);
+          if (mn === mx) return fmt(mn);
+          return (mn > 0 ? '+' : '') + mn + '°... ' + (mx > 0 ? '+' : '') + mx + '°';
+        }
+
+        if (tempEl) setText(tempEl, fmt(w.temp));
+        if (iconEl && w.icon) iconEl.src = 'assets/img/im/r/weather_new/pict_weather_big_' + w.icon + '.gif';
+        if (lblEl && w.label) setText(lblEl, w.label);
+        if (w.city && document.getElementById('m_city_title')) setText(document.getElementById('m_city_title'), '(' + w.city + ')');
+
+        var mornMin = (w.morn != null) ? (w.morn - 1) : ((w.todayMin != null) ? w.todayMin : ((w.temp != null) ? w.temp - 2 : null));
+        var mornMax = (w.morn != null) ? (w.morn + 1) : ((w.temp != null) ? w.temp + 1 : null);
+        var dayMin = (w.day != null) ? (w.day - 1) : ((w.temp != null) ? w.temp : null);
+        var dayMax = (w.day != null) ? (w.day + 1) : ((w.todayMax != null) ? w.todayMax : ((w.temp != null) ? w.temp + 2 : null));
+        var tomMin = (w.tomorrowMin != null) ? w.tomorrowMin : ((w.tomorrow != null) ? w.tomorrow - 2 : null);
+        var tomMax = (w.tomorrow != null) ? w.tomorrow : null;
+
+        if (mornEl) setText(mornEl, fmtR(mornMin, mornMax));
+        if (dayEl) setText(dayEl, fmtR(dayMin, dayMax));
+        if (tomEl && tomMax !== null) {
+          setText(tomEl, 'Завтра ' + fmtR(tomMin, tomMax));
+        }
+      });
+    }
+
+    // CBR currency rates loader
+    if (window.loadCbr) {
+      window.loadCbr(function(c){
+        if (!c) return;
+        var uVal = document.getElementById('m_usd_val');
+        var uDel = document.getElementById('m_usd_delta');
+        var eVal = document.getElementById('m_eur_val');
+        var eDel = document.getElementById('m_eur_delta');
+        var dEl = document.getElementById('m_cbr_date');
+
+        if (uVal && c.usd) setText(uVal, c.usd);
+        if (eVal && c.eur) setText(eVal, c.eur);
+        if (uDel && c.usdDelta) {
+          setText(uDel, (parseFloat(c.usdDelta) > 0 ? '+' : '') + c.usdDelta);
+          uDel.className = parseFloat(c.usdDelta) >= 0 ? 'm-currency-delta-pos' : 'm-currency-delta-neg';
+        }
+        if (eDel && c.eurDelta) {
+          setText(eDel, (parseFloat(c.eurDelta) > 0 ? '+' : '') + c.eurDelta);
+          eDel.className = parseFloat(c.eurDelta) >= 0 ? 'm-currency-delta-pos' : 'm-currency-delta-neg';
+        }
+        if (dEl && c.date) {
+          setText(dEl, 'Курс ЦБ на ' + c.date);
+        }
+      });
+    }
+
+    // News live update from Habr (текст без картинок)
+    if (window.loadHabrFeed) {
+      window.loadHabrFeed('news').then(function(items){
+        if (items && items.length > 0) {
+          var topLink = document.getElementById('m_top_news_link');
+          if (topLink) {
+            setText(topLink, items[0].title);
+            topLink.href = items[0].link;
+          }
+          var bulletsEl = document.getElementById('m_news_bullets');
+          if (bulletsEl && items.length > 1) {
+            var html = '';
+            for (var i = 1; i < Math.min(5, items.length); i++) {
+              html += '<div class="m-news-item"><a href="' + items[i].link + '" target="_blank">' + window.esc(items[i].title) + '</a></div>';
+            }
+            bulletsEl.innerHTML = html;
+          }
+        }
+      }).catch(function(){});
+
+
+      window.loadHabrFeed('hitech').then(function(items){
+        if (items && items.length > 0) {
+          var hEl = document.getElementById('m_news_hitech');
+          if (hEl) { setText(hEl, items[0].title); hEl.href = items[0].link; }
+        }
+      }).catch(function(){});
+    }
+  })();
+  </script>
+</body>
+</html>

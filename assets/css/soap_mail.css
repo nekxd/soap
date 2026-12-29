@@ -1,0 +1,122 @@
+/* soap_mail.css — retro style for site mail and admin panel */
+html, body {margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; width: 100%; background: #eef3f9; color: #333;}
+a {color: #0857A6;}
+a:hover {color: #F26D00;}
+#hdr {width: 100%; box-sizing: border-box; padding: 10px 20px 0 20px; border-bottom: 1px solid #c5d5e8; background: #f4f8fc;}
+#hdrT {width: 100%; border-collapse: collapse;}
+#hdrT td {vertical-align: middle; padding: 0 0 8px 0;}
+#hdrLogo {width: 250px;}
+#hdrLogo img {border: 0; display: block;}
+#hdrNav {font-size: 12px; padding-left: 10px;}
+#hdrNav a {margin-right: 12px; white-space: nowrap;}
+#hdrRight {text-align: right; font-size: 11px; color: #666; white-space: nowrap;}
+#wrap {width: 100%; max-width: 1080px; margin: 0 auto; box-sizing: border-box; padding: 14px 12px 26px 12px;}
+.box {border: 1px solid #b8c9d9; margin-bottom: 12px; background: #fff;}
+.box h3 {margin: 0; padding: 6px 9px; font-size: 12px; color: #fff; background: #00468c; background: -webkit-linear-gradient(top, #2f78bd 0%, #00468c 100%); background: linear-gradient(to bottom, #2f78bd 0%, #00468c 100%); font-weight: bold; border-bottom: 1px solid #003366;}
+.box .in {padding: 9px; font-size: 12px;}
+.btn {padding: 4px 12px; font-size: 12px; font-family: Tahoma, Arial, sans-serif; font-weight: bold; color: #fff; background: #00468c; border: 1px solid #003366; cursor: pointer;}
+.btn:hover {background: #0058ad;}
+.btn.gray {background: #7f9db9; border-color: #5d7b97;}
+.btn.red {background: #a32222; border-color: #6d1414;}
+.btn.red:hover {background: #c22b2b;}
+.btn[disabled] {opacity: .55; cursor: default;}
+input[type=text], input[type=password], textarea, select {font-family: Tahoma, Arial, sans-serif; font-size: 13px; border: 1px solid #7f9db9; padding: 4px 6px; box-sizing: border-box;}
+input[type=text]:focus, input[type=password]:focus, textarea:focus {border-color: #00468c; outline: none;}
+.hint {font-size: 11px; color: #888; line-height: 1.45em;}
+.err {color: #b00000; font-size: 12px; padding: 4px 0; min-height: 15px;}
+.okmsg {color: #1d6f1d; font-size: 12px; padding: 4px 0;}
+.muted {color: #777;}
+
+/* auth screen */
+.authGrid {display: table; width: 100%; border-collapse: separate; border-spacing: 12px 0; margin: 0 -12px;}
+.authCol {display: table-cell; width: 50%; vertical-align: top;}
+.authForm label {display: block; font-size: 11px; color: #555; margin: 8px 0 2px 0;}
+.authForm input[type=text], .authForm input[type=password] {width: 100%; padding: 6px 7px;}
+.authForm .row {margin-top: 10px;}
+.authTitle {font-size: 16px; font-weight: bold; color: #00468c; margin: 0 0 4px 0;}
+
+/* mail app layout */
+#appLayout {display: table; width: 100%; table-layout: fixed;}
+#side {display: table-cell; width: 225px; vertical-align: top; padding-right: 12px;}
+#main {display: table-cell; vertical-align: top;}
+.folderNav {list-style: none; margin: 0; padding: 4px 0;}
+.folderNav li a {display: block; padding: 6px 9px; font-size: 13px; text-decoration: none; color: #0857a6; border-bottom: 1px solid #eef3f9;}
+.folderNav li a:hover {background: #fff4e8;}
+.folderNav li a.active {background: #00468c; color: #fff; font-weight: bold;}
+.folderNav li a .cnt {float: right; font-size: 11px; opacity: .85;}
+.userMail {font-weight: bold; color: #00468c; word-break: break-all; font-size: 13px;}
+.quotaBar {height: 12px; background: #e6edf5; border: 1px solid #b8c9d9; margin: 6px 0 3px 0; overflow: hidden;}
+.quotaFill {height: 100%; background: #2e8b2e; background: linear-gradient(to bottom, #4fb04f, #2e8b2e); width: 0%;}
+.quotaFill.warn {background: #d98b00;}
+.quotaFill.full {background: #b00000;}
+.mailToolbar {padding: 8px 10px; border-bottom: 1px solid #c5d5e8; background: #f4f8fc; font-size: 12px; overflow: hidden;}
+.mailToolbar .left {float: left; font-weight: bold; color: #00468c; font-size: 13px; padding-top: 3px;}
+.mailToolbar .right {float: right;}
+.msgTable {width: 100%; border-collapse: collapse;}
+.msgTable td {padding: 6px 8px; border-bottom: 1px solid #e6edf5; font-size: 12px; vertical-align: top;}
+.msgTable tr.unread td {font-weight: bold; background: #f7fbff;}
+.msgTable tr.msgRow {cursor: pointer;}
+.msgTable tr.msgRow:hover td {background: #fff4e8;}
+.msgTable .fromCell {width: 170px; word-break: break-all;}
+.msgTable .dateCell {width: 118px; white-space: nowrap; color: #777; font-weight: normal; text-align: right;}
+.msgTable .sizeCell {width: 58px; white-space: nowrap; color: #999; font-weight: normal; text-align: right;}
+.msgTable .subjCell {word-break: break-word;}
+.msgTable .preview {font-weight: normal; color: #777; font-size: 11px; margin-top: 2px;}
+.empty {padding: 24px 12px; text-align: center; color: #888; font-size: 13px;}
+.readHead {padding: 10px 12px; background: #f4f8fc; border-bottom: 1px solid #c5d5e8; font-size: 12px; line-height: 1.6em;}
+.readHead .subj {font-size: 15px; font-weight: bold; color: #00468c; margin-bottom: 4px; word-break: break-word;}
+.readBody {padding: 12px; font-size: 13px; line-height: 1.55em; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word; min-height: 120px;}
+.readActions {padding: 9px 10px; border-top: 1px solid #c5d5e8; background: #f4f8fc;}
+.readActions .btn {margin-right: 6px;}
+.composeForm {padding: 10px 12px;}
+.composeForm label {display: block; font-size: 11px; color: #555; margin: 10px 0 3px 0;}
+.composeForm input[type=text] {width: 100%; padding: 6px 7px;}
+.composeForm textarea {width: 100%; min-height: 180px; padding: 7px; resize: vertical; line-height: 1.45em;}
+.composeForm .actions {margin-top: 10px;}
+.composeForm .actions .btn {margin-right: 6px;}
+
+/* admin panel */
+.statsGrid {display: table; width: 100%; border-collapse: separate; border-spacing: 8px; margin: 0 -8px;}
+.statCard {display: table-cell; width: 16.6%; vertical-align: top; border: 1px solid #c5d5e8; background: #fff; text-align: center; padding: 10px 4px;}
+.statCard .num {font-size: 20px; font-weight: bold; color: #00468c; line-height: 1.2em;}
+.statCard .lbl {font-size: 10px; color: #777; margin-top: 2px;}
+.tabs {padding: 0 0 0 0; border-bottom: 2px solid #00468c; background: #f4f8fc; margin-bottom: 10px;}
+.tabs a {display: inline-block; padding: 6px 14px; font-size: 12px; font-weight: bold; text-decoration: none; color: #00468c; border: 1px solid transparent; border-bottom: none; margin-bottom: -2px;}
+.tabs a.active {background: #fff; border-color: #c5d5e8; border-bottom: 2px solid #fff; color: #00468c;}
+.dataTable {width: 100%; border-collapse: collapse; background: #fff;}
+.dataTable th {text-align: left; padding: 6px 7px; background: #eef3f9; border-bottom: 1px solid #c5d5e8; font-size: 11px; color: #00468c;}
+.dataTable td {padding: 6px 7px; border-bottom: 1px solid #e6edf5; font-size: 12px; vertical-align: top; word-break: break-word;}
+.dataTable tr:hover td {background: #f7fbff;}
+.badge {display: inline-block; padding: 1px 5px; font-size: 10px; border-radius: 2px; background: #e6edf5; color: #555; margin: 1px 2px 1px 0;}
+.badge.ok {background: #e2f2e2; color: #1d6f1d;}
+.badge.warn {background: #fff1d6; color: #8a5a00;}
+.badge.err {background: #fbe1e1; color: #a11;}
+.btn.small {padding: 2px 7px; font-size: 11px;}
+.inlineForm {display: inline-block; margin: 0 2px 2px 0;}
+.chatMsg {padding: 6px 8px; border-bottom: 1px solid #e6edf5; font-size: 12px; line-height: 1.45em; word-break: break-word;}
+.chatMsg .tm {color: #888; font-size: 11px;}
+.chatMsg .nk {font-weight: bold; color: #00468c;}
+.chatMsg .delBtn {float: right; font-size: 11px;}
+.mono {font-family: Consolas, Courier New, monospace; font-size: 11px;}
+pre.mailText {white-space: pre-wrap; word-break: break-word; font-family: Tahoma, Arial, sans-serif; font-size: 12px; margin: 4px 0 0 0; color: #444;}
+
+#foot {text-align: center; font-size: 11px; color: #777; padding: 10px 0 0 0;}
+
+@media (max-width: 760px) {
+  #hdr {padding: 8px 10px 0 10px;}
+  #hdrLogo {width: 100%; display: block;}
+  #hdrT, #hdrT tbody, #hdrT tr, #hdrT td {display: block; width: 100%; box-sizing: border-box;}
+  #hdrNav {padding-left: 0; padding-bottom: 6px;}
+  #hdrNav a {display: inline-block; margin: 0 10px 4px 0;}
+  #hdrRight {text-align: left; padding-bottom: 6px;}
+  .authGrid, .authCol {display: block; width: 100%; margin: 0;}
+  #appLayout, #side, #main {display: block; width: 100%; padding-right: 0;}
+  .statsGrid {display: block; margin: 0;}
+  .statCard {display: inline-block; width: 30%; margin: 0 1% 8px 0; box-sizing: border-box;}
+  .msgTable .fromCell {width: auto;}
+  .msgTable .dateCell, .msgTable .sizeCell {display: none;}
+  .msgTable td {padding: 6px 5px;}
+  .dataTable {display: block; overflow-x: auto;}
+  .mailToolbar .left, .mailToolbar .right {float: none; display: block;}
+  .mailToolbar .right {margin-top: 6px;}
+}

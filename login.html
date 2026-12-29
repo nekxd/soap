@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Вход в аккаунт@soap</title>
+<link rel="shortcut icon" href="assets/img/ii/r/favicon.ico" type="image/x-icon" />
+<link rel="stylesheet" type="text/css" href="assets/css/topbar.css" />
+<link rel="stylesheet" type="text/css" href="assets/css/page.css" />
+<style>
+body {margin: 0; padding: 0; background: #fff; color: #333; font-family: Arial, Tahoma, Helvetica, sans-serif; font-size: 13px;}
+a {color: #1b5ea8;}
+a:hover {color: #f26d00;}
+.top-header {background: #00468c; border-bottom: 2px solid #003366; padding: 8px 16px;}
+.top-header-inner {max-width: 980px; margin: 0 auto;}
+.top-header img {height: 44px; width: auto; display: block; border: 0;}
+.wrap {max-width: 420px; margin: 30px auto 40px auto; padding: 0 16px;}
+.box {border: 1px solid #c9dcf0; background: #fafcfe; border-radius: 4px;}
+.tabs {overflow: hidden; border-bottom: 1px solid #c9dcf0; background: #eef4fb;}
+.tabs a {float: left; padding: 9px 16px; text-decoration: none; font-weight: bold; color: #1b5ea8;}
+.tabs a.cur {background: #fafcfe; color: #333; margin-bottom: -1px; border-right: 1px solid #c9dcf0;}
+.tabs a.cur + a, .tabs a + a.cur {border-left: 1px solid #c9dcf0;}
+form {padding: 16px 20px 18px 20px; margin: 0;}
+label {display: block; margin: 10px 0 4px 0; font-size: 12px; color: #555;}
+.inp {width: 100%; box-sizing: border-box; padding: 5px 6px; border: 1px solid #a9bcd2; font-size: 14px;}
+.loginRow {display: table; width: 100%;}
+.loginRow .inp {display: table-cell; width: 100%;}
+.loginRow span {display: table-cell; width: 1%; white-space: nowrap; padding-left: 4px; color: #555; font-size: 14px;}
+.btn {margin-top: 14px; padding: 5px 18px; font-size: 13px; font-weight: bold; color: #fff; background: #1b5ea8; border: 1px solid #0d4280; cursor: pointer;}
+.btn:disabled {opacity: .6; cursor: default;}
+.err {color: #c00; font-size: 12px; margin-top: 10px; min-height: 1em;}
+.hint {color: #777; font-size: 11px; margin-top: 3px;}
+.foot {text-align: center; color: #888; font-size: 11px; margin-top: 18px;}
+</style>
+</head>
+<body>
+<script type="text/javascript" src="assets/js/topbar.js"></script>
+
+<!-- Top Blue Header -->
+<div class="pg-header"><div class="pg-header-inner">
+  <a href="index.html" class="pg-logo"><img src="assets/img/logo.gif" alt="@ soap" /></a>
+  <div class="pg-nav"><a href="index.html">Главная</a><a href="search.html">Поиск</a><a href="chat.html">Чат</a><a href="soft.html">Софт</a><a href="https://openvk.org/" target="_blank">OpenVK</a><a href="https://mrim.su/" target="_blank">Renaissance</a><a href="about.html">О компании</a><a href="help.html">Помощь</a></div>
+</div></div>
+<div class="pg-crumbs"><div class="pg-crumbs-inner"><a href="index.html">Главная</a> &raquo; <span>Вход в аккаунт@soap</span></div></div>
+
+<div class="wrap">
+  <div class="box">
+    <div class="tabs">
+      <a href="#" id="tLogin" class="cur" onclick="return showTab('login');">Вход</a>
+      <a href="#" id="tReg" onclick="return showTab('reg');">Регистрация</a>
+    </div>
+
+    <form id="fLogin" action="#" onsubmit="return doLogin();">
+      <label for="lLogin">Логин</label>
+      <div class="loginRow"><input type="text" id="lLogin" class="inp" maxlength="40" autocomplete="username" /><span>@soap.mail</span></div>
+      <label for="lPass">Пароль</label>
+      <input type="password" id="lPass" class="inp" maxlength="72" autocomplete="current-password" />
+      <button type="submit" class="btn" id="lBtn">Войти</button>
+      <div class="err" id="lErr"></div>
+    </form>
+
+    <form id="fReg" action="#" onsubmit="return doReg();" style="display:none;">
+      <label for="rLogin">Придумайте логин</label>
+      <div class="loginRow"><input type="text" id="rLogin" class="inp" maxlength="20" autocomplete="off" /><span>@soap.mail</span></div>
+      <div class="hint">2–20 символов: латиница, цифры, точка, дефис, _</div>
+      <label for="rPass">Пароль</label>
+      <input type="password" id="rPass" class="inp" maxlength="72" autocomplete="new-password" />
+      <div class="hint">Не короче 6 символов</div>
+      <label for="rNick">Ник в чате</label>
+      <input type="text" id="rNick" class="inp" maxlength="20" autocomplete="off" />
+      <div class="hint">2–20 символов, закрепится за аккаунтом</div>
+      <button type="submit" class="btn" id="rBtn">Зарегистрироваться</button>
+      <div class="err" id="rErr"></div>
+    </form>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="pg-footer">
+<div class="pg-footer-nav">
+  <a href="index.html">Главная</a> &middot;
+  <a href="search.html">Поиск</a> &middot;
+  <a href="m.html">Мобильная версия</a> &middot;
+  <a href="chat.html">Чат</a> &middot;
+  <a href="about.html">О компании</a> &middot;
+  <a href="adv.html">Реклама</a> &middot;
+  <a href="help.html">Помощь</a> &middot;
+  <a href="https://openvk.org/soap" target="_blank">Группа в ОВК</a> &middot;
+  <a href="https://t.me/soap_fun" target="_blank">ТГ канал</a> &middot;
+  <a href="https://github.com/nekxd/soap" target="_blank">GitHub</a>
+</div>
+<div>&copy; Никита Яндиев (Nekich/ynd), 2025–2026</div>
+</div>
+
+<script type="text/javascript">
+function $(id) { return document.getElementById(id); }
+function trim(s) { return String(s == null ? '' : s).replace(/^\s+|\s+$/g, ''); }
+function param(name) {
+  var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(window.location.search);
+  if (!m) return '';
+  try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return ''; }
+}
+function backUrl() {
+  var b = param('back');
+  // only local pages, no protocol / host / path tricks
+  if (!/^[a-z0-9_-]+\.html([?#][^\s]*)?$/i.test(b) || /^login\.html/i.test(b)) return 'index.html';
+  return b;
+}
+function showTab(t) {
+  var reg = t === 'reg';
+  $('fLogin').style.display = reg ? 'none' : 'block';
+  $('fReg').style.display = reg ? 'block' : 'none';
+  $('tLogin').className = reg ? '' : 'cur';
+  $('tReg').className = reg ? 'cur' : '';
+  $('lErr').innerHTML = ''; $('rErr').innerHTML = '';
+  try { (reg ? $('rLogin') : $('lLogin')).focus(); } catch (e) {}
+  return false;
+}
+function post(data, cb) {
+  var body = [];
+  for (var k in data) if (data.hasOwnProperty(k)) body.push(encodeURIComponent(k) + '=' + encodeURIComponent(data[k]));
+  var x = new XMLHttpRequest();
+  x.open('POST', 'account.php', true);
+  x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) return;
+    var obj = null;
+    try { obj = JSON.parse(x.responseText); } catch (e) {}
+    cb(obj);
+  };
+  x.send(body.join('&'));
+}
+function setErr(id, t) { $(id).textContent = t || ''; }
+function done() {
+  try {
+    if (window.localStorage) {
+      localStorage.removeItem('soap_chat_token');
+      localStorage.removeItem('soap_chat_email');
+      localStorage.removeItem('soap_chat_authnick');
+    }
+  } catch (e) {}
+  window.location.href = backUrl();
+}
+function doLogin() {
+  var l = trim($('lLogin').value), p = $('lPass').value;
+  setErr('lErr', '');
+  if (!l || !p) { setErr('lErr', 'Введите логин и пароль'); return false; }
+  $('lBtn').disabled = true;
+  post({action: 'login', login: l, password: p}, function (res) {
+    $('lBtn').disabled = false;
+    if (!res) { setErr('lErr', 'Нет связи с сервером'); return; }
+    if (!res.ok) { setErr('lErr', res.error || 'Ошибка входа'); return; }
+    done();
+  });
+  return false;
+}
+function doReg() {
+  var l = trim($('rLogin').value), p = $('rPass').value, n = trim($('rNick').value);
+  setErr('rErr', '');
+  if (!l || !p || !n) { setErr('rErr', 'Заполните логин, пароль и ник'); return false; }
+  $('rBtn').disabled = true;
+  post({action: 'register', login: l, password: p, nick: n}, function (res) {
+    $('rBtn').disabled = false;
+    if (!res) { setErr('rErr', 'Нет связи с сервером'); return; }
+    if (!res.ok) { setErr('rErr', res.error || 'Ошибка регистрации'); return; }
+    done();
+  });
+  return false;
+}
+if (param('tab') === 'reg') showTab('reg'); else showTab('login');
+</script>
+</body>
+</html>

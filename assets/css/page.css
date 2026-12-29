@@ -1,0 +1,42 @@
+/* page.css — shared header / breadcrumbs / footer in the style of 404.html
+   Base rules are old-Gecko (1.8.1 / RetroZilla) friendly: table-cell header and
+   inline nav links spaced by margins. Modern browsers get flex back from the
+   @supports block (old Gecko skips unknown at-rules and their contents). */
+.pg-header {background: #00468c; border-bottom: 2px solid #003366; padding: 8px 16px; font-family: Arial, Tahoma, Helvetica, sans-serif;}
+.pg-header-inner {max-width: 980px; margin: 0 auto; display: table; width: 100%;}
+.pg-header-inner > * {display: table-cell; vertical-align: middle;}
+.pg-header-inner > .pg-nav {text-align: right;}
+.pg-header a.pg-logo {line-height: 0; text-decoration: none;}
+.pg-header a.pg-logo img {height: 44px; width: auto; display: block; border: 0;}
+.pg-nav {font-size: 12px; line-height: 1.6;}
+.pg-nav a {color: #fff !important; text-decoration: none; font-weight: bold; margin: 0 0 0 14px; white-space: nowrap;}
+.pg-nav a:first-child {margin-left: 0;}
+.pg-nav a:hover {color: #ffcc00 !important; text-decoration: underline;}
+.pg-nav a.active {color: #ffcc00 !important;}
+
+.pg-crumbs {background: #f0f4f9; border-bottom: 1px solid #d8e2ec; padding: 6px 16px; font: 11px/1.6 Arial, Tahoma, Helvetica, sans-serif; color: #666;}
+.pg-crumbs-inner {max-width: 980px; margin: 0 auto; overflow: hidden;}
+.pg-crumbs a {color: #1b5ea8;}
+.pg-crumbs a:hover {color: #f26d00;}
+.pg-crumbs-right {float: right; margin-left: 12px;}
+
+.pg-footer {clear: both; border-top: 1px solid #d8e2ec; padding: 20px 16px 30px; text-align: center; background: #f7f9fc; font: 11px/1.5 Arial, Tahoma, Helvetica, sans-serif; color: #666;}
+.pg-footer-nav {margin-bottom: 10px; font-size: 12px;}
+.pg-footer-nav a, .pg-footer-links a {color: #1b5ea8; text-decoration: none; margin: 0 4px;}
+.pg-footer-nav a:hover, .pg-footer-links a:hover {text-decoration: underline; color: #f26d00;}
+.pg-footer-links {max-width: 980px; margin: 0 auto 12px auto; line-height: 1.8;}
+
+/* ---- modern browsers: restore flex layout (skipped by Gecko 1.8.1) ---- */
+@supports (display: flex) {
+  .pg-header-inner {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;}
+  .pg-header-inner > * {display: block;}
+  .pg-header-inner > .pg-nav {text-align: left;}
+  .pg-nav {display: flex; align-items: center; flex-wrap: wrap; line-height: normal;}
+}
+
+@media (max-width: 600px) {
+  .pg-header-inner {display: block;}
+  .pg-nav {margin-top: 8px; gap: 4px 12px;}
+  .pg-nav a {margin: 0;}
+  .pg-crumbs-right {float: none; display: block; margin: 0 0 4px 0;}
+}

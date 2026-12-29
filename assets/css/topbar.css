@@ -1,0 +1,70 @@
+/* topbar.css — mail.ru-style portal bar shown on every soap page */
+#soapTop {
+  position: relative; z-index: 50;
+  width: 100%; -moz-box-sizing: border-box; box-sizing: border-box;
+  height: 24px; margin: 0; padding: 0 12px;
+  background: #fff; border-bottom: 1px solid #e3e8ee;
+  font: 12px/24px Arial, Tahoma, Helvetica, sans-serif; color: #333;
+  white-space: nowrap; overflow: hidden; text-align: left;
+}
+#soapTop a { color: #0857a6; text-decoration: none; }
+#soapTop a:hover { color: #f26d00; text-decoration: underline; }
+#soapTop .st-left { float: left; overflow: hidden; }
+#soapTop .st-left a { margin-right: 16px; }
+#soapTop .st-left a.st-cur { color: #333; font-weight: bold; }
+#soapTop .st-right { float: right; padding-left: 12px; background: #fff; }
+#soapTop .st-user { color: #333; margin-right: 14px; }
+#soapTop .st-right a { margin-left: 0; }
+#soapTop .st-sep { color: #b9c3cf; margin: 0 5px; }
+.soap-maint-bar {
+  position: relative; z-index: 51; padding: 5px 12px; text-align: center;
+  background: #c0392b; color: #fff; font: bold 12px/1.4 Arial, Tahoma, sans-serif;
+}
+.soap-maint-bar a { color: #fff !important; text-decoration: underline; margin-left: 6px; }
+/* old mail.ru-style dialog (soapAlert / soapConfirm / soapPrompt) */
+.sdlg-bg {
+  position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 10000;
+  background: #000; background: rgba(0, 0, 0, 0.35); overflow-y: auto; text-align: left;
+}
+.sdlg {
+  position: relative; width: 92%; max-width: 400px; margin: 120px auto 30px auto;
+  background: #fff; border: 1px solid #6f8fb3; -moz-box-sizing: border-box; box-sizing: border-box;
+  box-shadow: 0 0 0 5px rgba(160, 185, 215, 0.55), 0 6px 24px rgba(0, 0, 0, 0.35);
+  font: 12px/1.45 Arial, Tahoma, Helvetica, sans-serif; color: #333;
+}
+.sdlg-head {
+  position: relative; height: 26px; line-height: 26px; padding: 0 30px 0 10px;
+  font-weight: bold; font-size: 12px; color: #fff; overflow: hidden; white-space: nowrap;
+  background: #1d5fa8; background: linear-gradient(to bottom, #3b80c8 0%, #1d5fa8 55%, #0f4d92 100%);
+  border-bottom: 1px solid #0d3f78;
+}
+.sdlg-x {
+  position: absolute; right: 6px; top: 4px; width: 17px; height: 17px; line-height: 15px;
+  text-align: center; font-size: 15px; font-weight: bold; color: #fff !important; text-decoration: none !important;
+  border: 1px solid #8fb3db; background: #2c6fb8;
+}
+.sdlg-x:hover { background: #d9534f; border-color: #fff; }
+.sdlg-body { padding: 14px 16px 14px 16px; background: #fff; }
+.sdlg-text { font-size: 13px; margin: 0 0 10px 0; word-wrap: break-word; }
+.sdlg-inp {
+  display: block; width: 100%; -moz-box-sizing: border-box; box-sizing: border-box; margin: 0 0 12px 0;
+  padding: 4px 5px; font: 13px Arial, sans-serif; border: 1px solid #7f9db9; background: #fff;
+}
+.sdlg-inp:focus { border-color: #1d5fa8; outline: none; box-shadow: inset 0 1px 2px rgba(0,0,0,0.1); }
+.sdlg-btns { text-align: right; padding-top: 10px; border-top: 1px solid #e3e8ee; }
+.sdlg-btn {
+  min-width: 74px; margin-left: 6px; padding: 3px 12px; height: 24px; cursor: pointer;
+  font: 12px Arial, Tahoma, sans-serif; color: #222;
+  border: 1px solid #8e9aab; border-radius: 2px;
+  background: #f0f0f0; background: linear-gradient(to bottom, #ffffff 0%, #e9ecf0 100%);
+}
+.sdlg-btn:hover { border-color: #5d7ea7; background: linear-gradient(to bottom, #ffffff 0%, #dfe8f3 100%); }
+.sdlg-ok { font-weight: bold; }
+.sdlg-btn:focus { outline: 1px dotted #333; outline-offset: -4px; }
+@media (max-width: 768px) {
+  .sdlg { margin-top: 60px; }
+  #soapTop { height: auto; line-height: 22px; padding: 2px 8px; white-space: normal; overflow: visible; }
+  #soapTop .st-left { float: none; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+  #soapTop .st-left a { margin-right: 12px; }
+  #soapTop .st-right { float: none; padding-left: 0; border-top: 1px dotted #e3e8ee; }
+}

@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru" lang="ru">
+<head>
+<title>Поиск@soap</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="shortcut icon" href="assets/img/ii/r/favicon.ico" type="image/x-icon" />
+<link rel="stylesheet" type="text/css" href="assets/css/gomail.css" />
+<link rel="stylesheet" type="text/css" href="assets/css/go_search.css" />
+<style>
+/* Clean 2010 search page styling — full screen stretch & mobile responsive */
+html, body {margin: 0; padding: 0; font-family: Arial, Tahoma, sans-serif; width: 100%;}
+/* gomail.css limits body to max-width:1335px — search page must fill the whole screen */
+body {background: #fff; min-width: 0; max-width: none !important;}
+
+/* Header - 100% full screen stretch */
+#menuWrap {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 8px 0 4px 0 !important;
+  -moz-box-sizing: border-box !important;
+  box-sizing: border-box !important;
+  font-family: Arial, Helvetica, sans-serif;
+}
+#tableitself {width: 100%; border-collapse: collapse;}
+#tableitself td {padding: 0; vertical-align: top;}
+#menuLogo {width: 240px; min-width: 240px; padding-right: 15px;}
+#menuSelf {width: auto; padding-left: 0 !important;}
+
+/* Force tabs strictly into ONE single horizontal line (Photo 1), NEVER wrapping into 4 rows (Photo 2) */
+#parentZaklId {
+  width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  white-space: nowrap !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none;
+  padding: 6px 10px 0 10px !important;
+  -moz-box-sizing: border-box !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}
+#parentZaklId::-webkit-scrollbar {display: none;}
+
+#allMarkTable {
+  border-collapse: collapse !important;
+  white-space: nowrap !important;
+  width: auto !important;
+  table-layout: auto !important;
+  margin: 0 !important;
+}
+#allMarkTable tr {
+  white-space: nowrap !important;
+}
+#allMarkTable td.current,
+#allMarkTable td.common {
+  float: none !important;
+  display: table-cell !important;
+  vertical-align: bottom !important;
+  white-space: nowrap !important;
+  height: 22px !important;
+}
+#allMarkTable td.current {
+  background: #00468c url('assets/img/ii/r/go/crn_inv.gif') bottom right no-repeat !important;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #fff;
+  font-weight: bold;
+  font-size: 13px;
+  padding: 0 !important;
+}
+#allMarkTable td.current .tlc {
+  background: url('assets/img/ii/1.gif') top left no-repeat;
+  padding-left: 10px;
+}
+#allMarkTable td.current .ahold {
+  padding: 3px 25px 2px 0;
+  margin: 0;
+  color: #fff;
+}
+#allMarkTable td.current .ahold a {
+  text-decoration: none;
+  color: #fff;
+  font-weight: bold;
+}
+#allMarkTable td.common {
+  padding: 0 8px 3px 8px !important;
+  font-size: 12px;
+}
+#allMarkTable td.common a {
+  color: #0857a6;
+  text-decoration: underline;
+}
+#allMarkTable td.common a:hover {
+  color: #f26d00;
+  text-decoration: underline;
+}
+
+/* Full width search bar */
+.slogo {
+  padding: 7px 7px 3px 7px;
+  text-align: center;
+  line-height: 0;
+}
+.slogo img {
+  display: inline-block;
+  border: 0;
+}
+.brand_back {
+  background: #00468c !important;
+  width: 100% !important;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+}
+.pl5 {padding-left: 10px; padding-right: 10px;}
+.brand_back table {width: 100%; border-collapse: collapse;}
+.brand_back .inhold {
+  background: #fff;
+  border: 1px solid #7f9db9;
+  padding: 2px 4px;
+}
+#menuWrap .brand_back .q {
+  width: 100%;
+  font-size: 16px;
+  height: 32px;
+  border: none;
+  outline: none;
+  background: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+#menuWrap .brand_back .btn {
+  height: 32px;
+  width: 78px;
+  color: #fff;
+  font-weight: bold;
+  font-size: 14px;
+  font-family: Arial, Helvetica, sans-serif;
+  background: no-repeat top left url('assets/img/ii/r/go/btn_back.png');
+  background-size: 100% 100%;
+  border: none;
+  cursor: pointer;
+  text-align: center;
+  line-height: 32px;
+  padding: 0;
+}
+.brand_back .btnplace {
+  padding: 0 8px;
+}
+
+/* Results & Sidebar - full screen stretch */
+#wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 12px 20px 40px 20px !important;
+  -moz-box-sizing: border-box !important;
+  box-sizing: border-box !important;
+}
+#wrapper .colls {width: 100%; position: relative;}
+#wrapper .colls:after {content: "."; display: block; height: 0; clear: both; visibility: hidden;}
+#collMain {width: 100%; float: left;}
+.collRightYes .inner {margin-right: 290px; padding-right: 25px;}
+#collRight {float: left; width: 270px; margin-left: -270px;}
+
+/* Search list */
+.search_list {margin: 0; padding: 0;}
+.search_list .res {margin: 0 0 16px 0; position: relative; padding-left: 24px;}
+.search_list .res-favicon {position: absolute; left: 0; top: 2px;}
+.search_list .res-favicon img {width: 16px; height: 16px; border: 0; vertical-align: middle; display: block;}
+.search_list .res-head {margin: 0 0 2px 0; font-size: 15px; font-weight: normal; line-height: 1.25em;}
+.search_list .res-head a {color: #0857A6; text-decoration: underline;}
+.search_list .res-head a:visited {color: #551A8B;}
+.search_list .res-head a:hover {color: #F26D00; text-decoration: underline;}
+.search_list .res-desc {margin: 2px 0 2px 0; color: #222; font-size: 13px; line-height: 1.35em; word-wrap: break-word;}
+.search_list .res-desc b {font-weight: bold; color: #000;}
+.search_list .res-url {margin: 2px 0 0 0; font-size: 12px; line-height: 1.25em; word-break: break-all;}
+.search_list .res-url a {color: #008000; text-decoration: none;}
+.search_list .res-url a:hover {text-decoration: underline;}
+
+/* Pager & Status */
+#pager {margin: 20px 0 30px 0; font-size: 13px;}
+#pager a {color: #0857A6; text-decoration: underline; margin-right: 8px; padding: 2px 6px;}
+#pager a:hover {color: #F26D00;}
+#pager b {background: #eef3f8; border: 1px solid #c0d0e0; font-weight: bold; margin-right: 8px; padding: 2px 6px; border-radius: 2px;}
+#loading {margin: 20px 0; color: #666; font-size: 13px;}
+#errbox {margin: 15px 0; padding: 12px 15px; background: #fffbe6; border: 1px solid #ffe58f; color: #333; font-size: 13px; line-height: 1.5em; border-radius: 2px;}
+#errbox a {color: #0857A6; font-weight: bold;}
+
+/* Sidebar Banner */
+#searchBanner img {max-width: 100%; height: auto; border-radius: 3px; display: block; margin: 0 auto;}
+
+/* Mobile adaptation (< 768px): вертикальная телефонная вёрстка */
+@media (max-width: 768px) {
+  html, body {overflow-x: hidden;}
+  #menuWrap {
+    padding: 8px 10px 6px 10px !important;
+  }
+  /* Шапка: логотип, поиск и табы — друг под другом на всю ширину */
+  #tableitself,
+  #tableitself > tbody,
+  #tableitself > tbody > tr,
+  #tableitself > tr {
+    display: block !important;
+    width: 100% !important;
+  }
+  #tableitself > tbody > tr > td,
+  #tableitself > tr > td {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+  }
+  #menuLogo {
+    width: 100% !important;
+    min-width: 0 !important;
+    text-align: left !important;
+    padding: 0 0 8px 0 !important;
+  }
+  #menuLogo .logoholder {
+    display: inline-block !important;
+  }
+  #menuSelf {
+    width: 100% !important;
+  }
+  #parentZaklId {
+    width: 100% !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: 4px !important;
+    margin: 0 0 4px 0 !important;
+  }
+  #allMarkTable {
+    white-space: nowrap !important;
+    display: table !important;
+    width: auto !important;
+  }
+  #allMarkTable tr {
+    display: table-row !important;
+  }
+  #allMarkTable td {
+    display: table-cell !important;
+    float: none !important;
+  }
+  /* Поисковая строка: крупное поле + кнопка, без декоративных иконок */
+  .brand_back {
+    width: 100% !important;
+    padding: 0 !important;
+  }
+  .brand_back table {
+    display: table !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+  .brand_back table tr {
+    display: table-row !important;
+  }
+  .brand_back table td {
+    display: table-cell !important;
+    vertical-align: middle !important;
+  }
+  .brand_back table td.inhold {
+    width: auto !important;
+    padding: 4px 6px !important;
+  }
+  .brand_back table td.ct,
+  .brand_back table td.cb,
+  .brand_back table td[rowspan="2"][nowrap] {
+    display: none !important;
+  }
+  .brand_back table td.btnplace {
+    width: 78px !important;
+    padding: 0 4px 0 2px !important;
+  }
+  .brand_back .q {
+    width: 100% !important;
+    height: 34px !important;
+    font-size: 16px !important;
+    line-height: 34px !important;
+    padding: 0;
+    box-sizing: border-box !important;
+  }
+  .brand_back .btn {
+    height: 34px !important;
+    width: 78px !important;
+    line-height: 34px !important;
+    font-size: 13px !important;
+    background-color: #00468c !important;
+    border-radius: 2px;
+  }
+  .pl5 table, .pl5 table tbody, .pl5 table tr, .pl5 table td {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+  #sres {padding-top: 4px; text-align: left !important;}
+
+  /* Результаты и сайдбар — в одну колонку */
+  #wrapper {
+    padding: 10px 10px 28px 10px !important;
+  }
+  #wrapper .colls {width: 100% !important;}
+  #collMain {
+    display: block !important;
+    width: 100% !important;
+    float: none !important;
+  }
+  .collRightYes .inner {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+  }
+  .search_list .res {
+    margin-bottom: 16px;
+    padding-left: 22px;
+  }
+  .search_list .res-head {
+    font-size: 16px;
+    line-height: 1.3em;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  .search_list .res-desc {
+    font-size: 13px;
+    line-height: 1.45em;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  .search_list .res-url {
+    font-size: 12px;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  #pager {margin: 16px 0 20px 0; line-height: 2em;}
+  #pager a, #pager b {display: inline-block; padding: 5px 9px; margin-bottom: 4px;}
+  #collRight {
+    display: block !important;
+    float: none !important;
+    width: 100% !important;
+    margin: 22px 0 0 0 !important;
+    padding-top: 12px;
+    border-top: 1px solid #e0e0e0;
+    text-align: left !important;
+    box-sizing: border-box !important;
+  }
+  #searchBanner {margin-bottom: 12px !important;}
+  #searchBanner img {max-width: 100% !important; height: auto !important; margin: 0 auto;}
+  #collRight .mb15 {line-height: 1.9em !important;}
+
+  /* Футер на телефоне */
+  #footer {
+    position: static !important;
+    margin-top: 24px !important;
+    padding: 0 8px;
+    box-sizing: border-box;
+  }
+  #footer > div {padding-left: 0 !important; width: 100% !important; box-sizing: border-box;}
+  #footer .bluespacer {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  #footer table.bluefooter,
+  #footer table.bluefooter tbody,
+  #footer table.bluefooter tr,
+  #footer table.bluefooter td {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #footer table.bluefooter td {
+    text-align: left !important;
+    padding: 5px 8px !important;
+    line-height: 1.7em;
+  }
+  #footer table.bluefooter td div[align="right"] {
+    text-align: left !important;
+    line-height: 1.9em !important;
+  }
+  #footer table.bluefooter td .white {
+    white-space: normal !important;
+  }
+  #footer .t80 {
+    width: 100% !important;
+    box-sizing: border-box;
+    padding-left: 6px;
+    padding-right: 6px;
+    line-height: 2em !important;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+}
+</style>
+<link rel="stylesheet" type="text/css" href="assets/css/topbar.css" />
+<link rel="stylesheet" type="text/css" href="assets/css/page.css" />
+</head>
+<body id="section-www">
+<script type="text/javascript" src="assets/js/topbar.js"></script>
+<!-- Header -->
+<div id="menuWrap">
+<table id="tableitself">
+	<tr>
+		<td id="menuSelf" valign="top">
+			<form name="Msearch" id="Msearch" action="search.html" onsubmit="return doSearch(this);">
+				<div id="parentZaklId">
+					<table cellpadding="0" cellspacing="0" border="0" id="allMarkTable">
+						<tr>
+							<td class="current" id="tab_int"><div class="tlc"><div><div class="ahold"><a href="search.html?q=">Поиск в Интернете</a></div></div></div></td>
+							<td class="common" id="tab_pic"><div class="tlc"><div><div class="ahold"><a href="https://duckduckgo.com/?iax=images&ia=images&q=">Картинки</a></div></div></div></td>
+							<td class="common" id="tab_lot"><div class="tlc"><div><div class="ahold"><a href="https://www.avito.ru/rossiya?s_query=">Авито</a></div></div></div></td>
+							<td class="common" id="tab_people"><div class="tlc"><div><div class="ahold"><a href="https://openvk.org/">Люди</a></div></div></div></td>
+							<td class="common" id="tab_map"><div class="tlc"><div><div class="ahold"><a href="https://www.google.com/maps/search/">Google Maps</a></div></div></div></td>
+							<td class="common" id="tab_dict"><div class="tlc"><div><div class="ahold"><a href="search.html?tab=dict&q=">Словари</a></div></div></div></td>
+							<td class="common" id="tab_hitech"><div class="tlc"><div><div class="ahold"><a href="https://habr.com/ru/search/?q=">Hi-Tech</a></div></div></div></td>
+							<td align="right" width="100%"></td>
+						</tr>
+					</table>
+				</div>
+				<div>
+					<div class="brand_back">
+						<div id="wrc1">
+							<div class="c2"><div class="c3"><div class="c4">
+								<div style="width:100%"><div class="slogo"><a href="search.html"><img src="assets/img/srchlogo.gif" alt="Поиск@soap" width="236" height="55" border="0" /></a></div><div style="padding:6px 7px">
+								<table border="0" width="100%" cellpadding="0" cellspacing="0">
+									<tr>
+										<td rowspan="2" valign="middle" class="inhold" style="width:100%;">
+											<div class="strin"><input type="text" name="q" class="q" id="q" value="" autocomplete="off" /></div>
+										</td>
+										<td class="ct" style="width:18px;"><img src="assets/img/gi/img/0.gif" height="9" width="18" border="0" alt="" /></td>
+										<td rowspan="2" class="btnplace" valign="middle"><input type="submit" class="btn" value="Найти" /></td>
+										<td rowspan="2" nowrap="nowrap" style="padding-right:8px;">
+											<a href="search.html" title="Поиск в интернете"><img src="assets/img/ii/r/go/ico_lens.gif" alt="Поиск в интернете" width="15" height="12" border="0" /></a>
+										</td>
+										<td rowspan="2" nowrap="nowrap" style="padding-right:8px;"><a href="#" title="Русская клавиатура" onclick="return false;"><img src="assets/img/ii/r/go/ico_keyb.gif" alt="Русская клавиатура" width="14" height="13" border="0" /></a></td>
+									</tr>
+									<tr>
+										<td class="cb" style="width:18px;"><img src="assets/img/gi/img/0.gif" height="9" width="18" border="0" alt="" /></td>
+									</tr>
+								</table>
+								</div></div>
+							</div></div></div>
+						</div>
+					</div>
+					<div class="pl5" style="padding-top:3px">
+						<table border="0" cellpadding="0" cellspacing="0" class="t80" width="100%">
+							<tr valign="top">
+								<td align="left" style="font-size:12px; color:#555; padding-top:2px;">
+									<span style="color:#444; font-weight:bold;">Поиск по всему Интернету</span>
+								</td>
+								<td align="right" style="white-space: nowrap;">
+									<div id="sres" style="visibility: hidden; color: #999;">
+										Найдено:
+										<span class="sites">сайтов <b id="cntSites">0</b>,</span>
+										<span class="docs">документов <b id="cntDocs">0</b></span>
+									</div>
+								</td>
+							</tr>
+						</table>
+					</div>
+					<noscript>
+						<div style="background:#fffbe8; border:1px solid #e2cb82; padding:6px 10px; margin-top:5px; font-size:12px; color:#333;">
+							Для поиска по сайту перейдите на главную страницу <a href="index.html" style="font-weight:bold; color:#0857a6;">soap</a>.
+						</div>
+					</noscript>
+				</div>
+			</form>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="2"><div class="dista">&nbsp;</div></td>
+	</tr>
+</table>
+</div>
+
+<!-- Results -->
+<div id="wrapper">
+	<div class="colls">
+		<div id="collMain" class="collRightYes">
+			<div class="inner">
+				<div id="loading" style="display:none;">Идёт поиск по всему интернету…</div>
+				<div id="errbox" style="display:none;"></div>
+				<div class="search_list" id="results"></div>
+				<div id="pager"></div>
+			</div>
+		</div>
+		<div id="collRight">
+			<div class="inner">
+				<div class="banner" id="searchBanner" style="text-align: center; margin-bottom: 15px;">
+					<a href="http://inori.faero.top" target="_blank"><img src="assets/img/banners/inori.png" width="260" height="224" border="0" alt="Inori Aizawa" /></a>
+				</div>
+				<div class="mb15" style="font-size:12px; color:#666; line-height: 1.7em; border-top: 1px solid #e0e0e0; padding-top: 10px; text-align: left;">
+					<b>Разделы soap:</b><br />
+					&bull; <a href="index.html" style="color:#0857A6;">Главная страница</a><br />
+					&bull; <a href="search.html?tab=site&q=игры" style="color:#0857A6;">Игры онлайн</a><br />
+					&bull; <a href="soft.html" style="color:#0857A6;">Софт: LunaStore (Windows)</a><br />
+					&bull; <a href="soft.html?store=oldmarket" style="color:#0857A6;">OldMarket (Android)</a><br />
+					&bull; <a href="soft.html?store=oddmarket" style="color:#0857A6;">OddMarket (Android)</a><br />
+					&bull; <a href="chat.html" style="color:#0857A6;">Чат@soap</a><br />
+					&bull; <a href="http://myintcountry.ru/" target="_blank" style="color:#0857A6;">Моя Интернет Страна</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Footer -->
+<div class="pg-footer">
+<div class="pg-footer-links">
+<a href="https://habr.com/ru/news/">Хабр</a>
+		&middot; <a href="https://www.avito.ru/">Покупки</a>
+		&middot; <a href="https://openvk.org/">OpenVK</a>
+		&middot; <a href="chat.html">Чат@soap</a>
+		&middot; <a href="https://mrim.su/">Renaissance</a>
+		&middot; <a href="http://myintcountry.ru/" target="_blank">Моя Интернет Страна</a>
+		&middot; <a href="http://faero.top/" target="_blank">Faero.Top</a>
+		&middot; <a href="http://fm.faero.top/" target="_blank">FaeroFM</a>
+		&middot; <a href="https://winarchive.org/" target="_blank">WinArchive</a>
+		&middot; <a href="http://madebydimas.top" target="_blank">Дмитрий Стеклопакеты</a>
+		&middot; <a href="http://old.ynd.su/" target="_blank">Био Яндиева</a>
+		&middot; <a href="soft.html?store=oldmarket">OldMarket</a>
+		&middot; <a href="soft.html?store=oddmarket">OddMarket</a>
+		&middot; <a href="http://old-dos.ru/" target="_blank">Old-DOS</a>
+		&middot; <a href="https://yt-2009-setup--aqis1645654.replit.app/" target="_blank">YouTube2009</a>
+		&middot; <a href="https://4pda.to/" target="_blank">4PDA</a>
+		&middot; <a href="https://windows93.net/" target="_blank">Windows 93</a>
+		&middot; <a href="https://windows96.net/" target="_blank">Windows 96</a>
+		&middot; <a href="https://tools.dverso.io/bgremove/" target="_blank">Background Remover</a>
+		&middot; <a href="https://www.gamedate.org/" target="_blank">Gamedate</a>
+		&middot; <a href="https://webamp.org/" target="_blank">Webamp</a>
+		&middot; <a href="https://www.internetbumperstickers.com/" target="_blank">Internet Bumper</a>
+		&middot; <a href="https://360sona.com/" target="_blank">360 Sona</a>
+		&middot; <a href="https://corru.observer/" target="_blank">corru.observer</a>
+		&middot; <a href="https://lainlife.org/" target="_blank">LainLife</a>
+</div>
+<div class="pg-footer-nav">
+  <a href="index.html">Главная</a> &middot;
+  <a href="search.html">Поиск</a> &middot;
+  <a href="m.html">Мобильная версия</a> &middot;
+  <a href="chat.html">Чат</a> &middot;
+  <a href="about.html">О компании</a> &middot;
+  <a href="adv.html">Реклама</a> &middot;
+  <a href="help.html">Помощь</a> &middot;
+  <a href="https://openvk.org/soap" target="_blank">Группа в ОВК</a> &middot;
+  <a href="https://t.me/soap_fun" target="_blank">ТГ канал</a> &middot;
+  <a href="https://github.com/nekxd/soap" target="_blank">GitHub</a>
+</div>
+<div>&copy; Никита Яндиев (Nekich/ynd), 2025–2026</div>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script type="text/javascript">
+/* ===================== RETRO SYSTEM POLYFILLS (IE6+, Opera 9+, NetFront, Symbian) ===================== */
+if (!Date.now) {
+  Date.now = function () { return new Date().getTime(); };
+}
+if (!String.prototype.trim) {
+  String.prototype.trim = function () {
+    return this.replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '');
+  };
+}
+if (!String.prototype.startsWith) {
+  String.prototype.startsWith = function (s, pos) {
+    return this.indexOf(s, pos || 0) === (pos || 0);
+  };
+}
+if (!Array.prototype.forEach) {
+  Array.prototype.forEach = function (fn, scope) {
+    for (var i = 0, len = this.length; i < len; ++i) {
+      if (i in this) fn.call(scope, this[i], i, this);
+    }
+  };
+}
+if (!Array.prototype.indexOf) {
+  Array.prototype.indexOf = function (search, fromIndex) {
+    var len = this.length;
+    var i = fromIndex || 0;
+    if (i < 0) i = Math.max(0, len + i);
+    for (; i < len; i++) {
+      if (i in this && this[i] === search) return i;
+    }
+    return -1;
+  };
+}
+if (!window.JSON) {
+  window.JSON = {
+    parse: function (s) {
+      return (new Function('return (' + s + ')'))();
+    },
+    stringify: function (o) {
+      if (o === null) return 'null';
+      var t = typeof o;
+      if (t === 'number' || t === 'boolean') return String(o);
+      if (t === 'string') return '"' + o.replace(/"/g, '\\"') + '"';
+      if (o instanceof Array || Object.prototype.toString.call(o) === '[object Array]') {
+        var a = [];
+        for (var i = 0; i < o.length; i++) a.push(window.JSON.stringify(o[i]));
+        return '[' + a.join(',') + ']';
+      }
+      var p = [];
+      for (var k in o) {
+        if (o.hasOwnProperty && o.hasOwnProperty(k)) {
+          p.push('"' + k + '":' + window.JSON.stringify(o[k]));
+        }
+      }
+      return '{' + p.join(',') + '}';
+    }
+  };
+}
+
+function safeJsonParse(s) {
+  if (!s) return null;
+  if (window.JSON && window.JSON.parse) {
+    try { return window.JSON.parse(s); } catch (e) {}
+  }
+  try {
+    return (new Function('return (' + s + ')'))();
+  } catch (e2) {}
+  return null;
+}
+
+/* ===================== GLOBAL STATE & FAST IN-MEMORY CACHE ===================== */
+var curQuery = '', curPage = 1;
+var MEM_CACHE = {};
+
+/* ===================== OLD DEVICE DETECTION (Opera Mini, Symbian, NetFront, Android 1.6–4.3) ===================== */
+var OLD_DEVICE = /Opera Mini|Opera Mobi|Opera Tablet|Symbian|SymbianOS|Series60|Series40|NetFront|MIDP|BlackBerry|SonyEricsson|Nokia|Windows Phone|IEMobile|Android [1-3](\.[0-9]+)?[;)]|Android 4\.[0-3][;)]/.test(navigator.userAgent || '');
+
+/* Адреса поисковых бэкендов (node search_backend.js) — выбирается случайный рабочий.
+   Пусто — используется встроенная цепочка через Jina/DuckDuckGo. */
+var SEARCH_APIS = [''];
+var SEARCH_API = SEARCH_APIS[Math.floor(Math.random() * SEARCH_APIS.length)];
+
+function esc(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function stripHtml(s) {
+  return String(s || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ');
+}
+
+function getParam(name) {
+  var m = location.search.match(new RegExp('[?&]' + name + '=([^&]*)'));
+  return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+}
+
+/* ===================== SITE SEARCH DATABASE (BONUS MATCHES) ===================== */
+var SITE_INDEX = [
+  {
+    title: 'Портал soap — Главная страница Mail.ru 2010',
+    url: 'index.html',
+    displayUrl: 'soap',
+    favicon: 'assets/img/ii/r/favicon.ico',
+    snippet: 'Главная страница портала в дизайне Mail.ru 2010 года. Новости, точный прогноз погоды по городам, курсы валют ЦБ РФ, каталог проектов, мобильный софт и игры.',
+    keywords: ['главная', 'портал', 'soap', 'nekxd', 'mail.ru', '2010', 'новости', 'погода', 'валюта']
+  },
+  {
+    title: 'Мобильная версия soap (m.html)',
+    url: 'm.html',
+    displayUrl: 'soap/m.html',
+    favicon: 'assets/img/ii/r/favicon.ico',
+    snippet: 'Облегченная версия портала для старых мобильных телефонов (Symbian, Java J2ME, Opera Mini, Android 1.6–4.3, Windows Mobile).',
+    keywords: ['мобильная', 'мобильная версия', 'm.html', 'wap', 'pda', 'symbian', 'java', 'j2me', 'opera mini', 'android 2.3', 'android 4.3']
+  },
+  {
+    title: 'Игры@Mail.ru — Каталог онлайн игр soap',
+    url: 'index.html#games',
+    displayUrl: 'soap/#games',
+    favicon: 'assets/img/ii/r/favicon.ico',
+    snippet: 'Каталог ретро-игр портала: Счастливый Фермер, Cut the Rope, Doom, Doodle Jump, онлайн flash-игры, мини-игры и классические игры эпохи 2000-х.',
+    keywords: ['игры', 'games', 'играть', 'онлайн игры', 'флеш игры', 'мини игры', 'счастливый фермер', 'cut the rope', 'doom', 'doodle jump']
+  },
+  {
+    title: 'Погода@Mail.ru — Точный прогноз погоды',
+    url: 'index.html#weather',
+    displayUrl: 'soap/#weather',
+    favicon: 'assets/img/im/r/weather_new/pict_weather_big_16.gif',
+    snippet: 'Прогноз погоды на утро, день, вечер и ночь, а также на завтра. Температура воздуха, облачность, осадки и скорость ветра по данным Open-Meteo.',
+    keywords: ['погода', 'прогноз', 'температура', 'дождь', 'снег', 'ветер', 'погода в москве', 'градусник', 'погода спб']
+  },
+  {
+    title: 'Новости@Mail.ru — Главные новости дня',
+    url: 'index.html#news',
+    displayUrl: 'soap/#news',
+    favicon: 'assets/img/ii/r/favicon.ico',
+    snippet: 'Актуальная лента новостей: политика, общество, происшествия, спорт, экономика, культура и наука. Обновление в реальном времени.',
+    keywords: ['новости', 'news', 'события', 'политика', 'спорт', 'экономика', 'новости дня', 'лента новостей']
+  },
+  {
+    title: 'Моя Интернет Страна (MyIntCountry) — Ретро портал, форум и соцсеть',
+    url: 'http://myintcountry.ru/',
+    displayUrl: 'myintcountry.ru',
+    favicon: 'assets/img/custom/myintcountry_16.png',
+    snippet: 'Ретро-портал, объединяющий соцсеть и форум. Полная поддержка классических браузеров от Internet Explorer 4+, старых ПК и мобильных сетей 2G/GPRS.',
+    keywords: ['моя интернет страна', 'myintcountry', 'мик', 'форум', 'соцсеть', '2g', 'ie4', 'ретро форум']
+  },
+  {
+    title: 'OldMarket — Маркет приложений и ретро-софта',
+    url: 'soft.html?store=oldmarket',
+    displayUrl: 'soap/soft.html',
+    favicon: 'assets/img/custom/oldmarket_16.png',
+    snippet: 'Каталог и маркет приложений для ретро-устройств, старых версий Android, Symbian и ПК.',
+    keywords: ['oldmarket', 'олдмаркет', 'маркет', 'софт', 'приложения', 'старый софт', 'oldmarket.xyz']
+  }
+];
+
+function searchSiteIndex(q) {
+  if (!q) return [];
+  var norm = String(q).toLowerCase().replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '');
+  var tokens = norm.split(/\s+/);
+  var matches = [];
+
+  for (var i = 0; i < SITE_INDEX.length; i++) {
+    var item = SITE_INDEX[i];
+    var score = 0;
+    var tLow = item.title.toLowerCase();
+    var sLow = (item.snippet || '').toLowerCase();
+    var kws = item.keywords || [];
+
+    if (tLow.indexOf(norm) !== -1) score += 100;
+    if (sLow.indexOf(norm) !== -1) score += 40;
+
+    for (var k = 0; k < kws.length; k++) {
+      var kw = kws[k].toLowerCase();
+      if (kw === norm) score += 80;
+      else if (kw.indexOf(norm) !== -1 || norm.indexOf(kw) !== -1) score += 35;
+    }
+
+    for (var t = 0; t < tokens.length; t++) {
+      var tok = tokens[t];
+      if (tok.length < 2) continue;
+      if (tLow.indexOf(tok) !== -1) score += 25;
+      if (sLow.indexOf(tok) !== -1) score += 10;
+      for (var k2 = 0; k2 < kws.length; k2++) {
+        if (kws[k2].toLowerCase().indexOf(tok) !== -1) {
+          score += 20;
+          break;
+        }
+      }
+    }
+
+    if (score >= 35) {
+      matches.push({ item: item, score: score });
+    }
+  }
+
+  matches.sort(function (a, b) { return b.score - a.score; });
+  var res = [];
+  for (var m = 0; m < matches.length; m++) {
+    res.push(matches[m].item);
+  }
+  return res;
+}
+
+function doSearch(f) {
+  var q = (f.q && f.q.value) ? f.q.value.replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '') : '';
+  if (!q) {
+    if (f.q) f.q.focus();
+    return false;
+  }
+  location.href = 'search.html?q=' + encodeURIComponent(q);
+  return false;
+}
+
+/* ===================== DYNAMIC TABS LINKS UPDATER ===================== */
+function updateSearchEngineLinks(q) {
+  q = (q || '').replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '');
+  var enc = encodeURIComponent(q);
+
+  var tabInt = document.getElementById('tab_int');
+  if (tabInt) {
+    var aInt = tabInt.getElementsByTagName('a')[0];
+    if (aInt) aInt.href = 'search.html?q=' + enc;
+  }
+  var tabPic = document.getElementById('tab_pic');
+  if (tabPic) {
+    var aPic = tabPic.getElementsByTagName('a')[0];
+    if (aPic) aPic.href = 'https://duckduckgo.com/?iax=images&ia=images&q=' + enc;
+  }
+  var tabLot = document.getElementById('tab_lot');
+  if (tabLot) {
+    var aLot = tabLot.getElementsByTagName('a')[0];
+    if (aLot) aLot.href = 'https://www.avito.ru/rossiya?s_query=' + enc;
+  }
+  var tabHitech = document.getElementById('tab_hitech');
+  if (tabHitech) {
+    var aHi = tabHitech.getElementsByTagName('a')[0];
+    if (aHi) aHi.href = 'https://habr.com/ru/search/?q=' + enc;
+  }
+}
+
+/* ===================== CROSS-BROWSER TRANSPORT (FETCH/XHR/XDR/JSONP) ===================== */
+function getXHR() {
+  if (typeof XMLHttpRequest !== 'undefined') {
+    try { return new XMLHttpRequest(); } catch (e) {}
+  }
+  if (typeof ActiveXObject !== 'undefined') {
+    try { return new ActiveXObject('Msxml2.XMLHTTP.6.0'); } catch (e) {}
+    try { return new ActiveXObject('Msxml2.XMLHTTP.3.0'); } catch (e) {}
+    try { return new ActiveXObject('Msxml2.XMLHTTP'); } catch (e) {}
+    try { return new ActiveXObject('Microsoft.XMLHTTP'); } catch (e) {}
+  }
+  return null;
+}
+
+function makeRequest(url, callback, timeoutMs) {
+  timeoutMs = timeoutMs || 8000;
+  var settled = false;
+  var activeXhr = null;
+
+  function onDone(err, text) {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    callback(err, text);
+  }
+
+  var timer = setTimeout(function () {
+    if (settled) return;
+    settled = true;
+    try { if (activeXhr && activeXhr.abort) activeXhr.abort(); } catch (e) {}
+    callback(new Error('timeout'), null);
+  }, timeoutMs);
+
+  function tryXHR() {
+    var xhr = getXHR();
+    activeXhr = xhr;
+    if (xhr) {
+      try {
+        xhr.open('GET', url, true);
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4) {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              onDone(null, xhr.responseText);
+            } else if (xhr.status === 0 && typeof XDomainRequest !== 'undefined') {
+              tryXDR();
+            } else {
+              onDone(new Error('HTTP ' + xhr.status), null);
+            }
+          }
+        };
+        xhr.send(null);
+        return;
+      } catch (e) {
+        if (typeof XDomainRequest !== 'undefined') {
+          tryXDR();
+          return;
+        }
+        onDone(e, null);
+        return;
+      }
+    }
+    if (typeof XDomainRequest !== 'undefined') {
+      tryXDR();
+      return;
+    }
+    onDone(new Error('no transport'), null);
+  }
+
+  function tryXDR() {
+    try {
+      var xdr = new XDomainRequest();
+      xdr.onload = function () { onDone(null, xdr.responseText); };
+      xdr.onerror = function () { onDone(new Error('XDR error'), null); };
+      xdr.ontimeout = function () { onDone(new Error('timeout'), null); };
+      xdr.open('GET', url);
+      xdr.send();
+    } catch (e) {
+      onDone(e, null);
+    }
+  }
+
+  // 1. Modern fetch if available
+  if (typeof fetch !== 'undefined') {
+    try {
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var fetchTimer = setTimeout(function () {
+        if (ctrl) try { ctrl.abort(); } catch (e) {}
+      }, timeoutMs);
+
+      fetch(url, { mode: 'cors', signal: ctrl ? ctrl.signal : undefined })
+        .then(function (resp) {
+          clearTimeout(fetchTimer);
+          if (!resp.ok) {
+            tryXHR();
+          } else {
+            return resp.text();
+          }
+        })
+        .then(function (text) {
+          if (typeof text === 'string') {
+            onDone(null, text);
+          }
+        })
+        ['catch'](function (err) {
+          clearTimeout(fetchTimer);
+          tryXHR();
+        });
+      return;
+    } catch (e) {
+      tryXHR();
+      return;
+    }
+  }
+
+  // 2. Standard XHR / ActiveX
+  tryXHR();
+}
+
+var jsonpSeq = 0;
+function jsonp(url, callbackParam, callback, timeoutMs) {
+  timeoutMs = timeoutMs || 25000;
+  var callbackName = '_soap_jsonp_' + (++jsonpSeq) + '_' + Math.floor(Math.random() * 100000);
+  var script = document.createElement('script');
+  var timer = null;
+  var done = false;
+
+  function cleanup() {
+    if (timer) clearTimeout(timer);
+    try {
+      window[callbackName] = function () {};
+    } catch (e) {
+      window[callbackName] = undefined;
+    }
+    setTimeout(function () {
+      if (script && script.parentNode) {
+        try { script.parentNode.removeChild(script); } catch (e) {}
+      }
+    }, 100);
+  }
+
+  window[callbackName] = function (data) {
+    if (done) return;
+    done = true;
+    cleanup();
+    callback(null, data);
+  };
+
+  timer = setTimeout(function () {
+    if (done) return;
+    done = true;
+    cleanup();
+    callback(new Error('timeout'), null);
+  }, timeoutMs || 25000);
+
+  script.type = 'text/javascript';
+  script.charset = 'utf-8';
+  script.src = url + (url.indexOf('?') === -1 ? '?' : '&') + callbackParam + '=' + callbackName;
+  script.onerror = function () {
+    if (done) return;
+    done = true;
+    cleanup();
+    callback(new Error('script error'), null);
+  };
+
+  var head = document.getElementsByTagName('head')[0] || document.documentElement;
+  head.appendChild(script);
+}
+
+/* ===================== URL & TEXT PARSERS (IE COMPLIANT) ===================== */
+function decodeBase64(s) {
+  var b64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+  var str = String(s).replace(/[=]+$/, '');
+  var res = '';
+  for (var bc = 0, bs, buffer, idx = 0; buffer = str.charAt(idx++);
+    ~buffer && (bs = bc % 4 ? bs * 64 + buffer : buffer,
+      bc++ % 4) ? res += String.fromCharCode(255 & bs >> (-2 * bc & 6)) : 0
+  ) {
+    buffer = b64.indexOf(buffer);
+  }
+  return res;
+}
+
+function resolveDdgHref(href) {
+  if (!href) return '';
+  try {
+    if (href.indexOf('uddg=') !== -1) {
+      var m = href.match(/[?&]uddg=([^&]+)/);
+      if (m) return decodeURIComponent(m[1]);
+    }
+  } catch (e) {}
+
+  try {
+    if (href.indexOf('bing.com') !== -1 && href.indexOf('&u=a1') !== -1) {
+      var bm = href.match(/[?&]u=a1([A-Za-z0-9_-]+)/);
+      if (bm) {
+        var base64 = bm[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4 !== 0) base64 += '=';
+        var decoded = decodeBase64(base64);
+        if (decoded && decoded.indexOf('http') === 0) return decoded;
+      }
+    }
+  } catch (e) {}
+
+  if (href.indexOf('//') === 0) return 'https:' + href;
+  return href;
+}
+
+function extractHostname(url) {
+  if (!url) return '';
+  try {
+    var a = document.createElement('a');
+    a.href = url;
+    return a.hostname || '';
+  } catch (e) {
+    var m = String(url).match(/^https?:\/\/([^/?#]+)/i);
+    return m ? m[1] : '';
+  }
+}
+
+function formatDisplayUrl(url, rawDisplayUrl) {
+  if (rawDisplayUrl && rawDisplayUrl.indexOf('http') !== 0 && rawDisplayUrl.indexOf('duckduckgo.com') === -1 && rawDisplayUrl.indexOf('bing.com') === -1) {
+    return rawDisplayUrl.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  }
+  try {
+    var a = document.createElement('a');
+    a.href = url;
+    var host = a.hostname || '';
+    var path = (a.pathname && a.pathname !== '/') ? a.pathname : '';
+    if (path && path.indexOf('/') !== 0) path = '/' + path;
+    var disp = host + path + (a.search || '');
+    if (disp.length > 85) disp = disp.slice(0, 82) + '...';
+    return disp || url;
+  } catch (e) {
+    return url;
+  }
+}
+
+function cleanSnippet(text) {
+  if (!text) return '';
+  var s = String(text);
+  s = s.replace(/\[?!\[[^\]]*\]\([^)]+\)\]?/g, '');
+  s = s.replace(/\(https?:\/\/[^\s)]+\)/g, '');
+  s = s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  s = s.replace(/\s+/g, ' ').replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '');
+  s = s.replace(/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\s*/, '');
+  return s;
+}
+
+function parseResultSection(sec) {
+  var hMatch = sec.match(/(?:^|\n)(?:\d+\.\s+)?##\s+\[([^\]]+)\]\((https?:\/\/[^)]+)\)/m);
+  if (!hMatch) return null;
+
+  var rawTitle = hMatch[1];
+  var rawUrl = hMatch[2];
+  var url = resolveDdgHref(rawUrl);
+  if (!url || url.indexOf('duckduckgo.com') !== -1 || url.indexOf('bing.com') !== -1 || url.indexOf('javascript:') === 0) {
+    return null;
+  }
+
+  var title = stripHtml(rawTitle).replace(/\*\*([^*]+)\*\*/g, '$1').replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '');
+  var host = extractHostname(url);
+  var fav = host ? 'https://external-content.duckduckgo.com/ip3/' + encodeURIComponent(host) + '.ico' : '';
+
+  var rest = sec.slice(hMatch.index + hMatch[0].length);
+  var linkRe = /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g;
+  var m;
+  var displayUrl = '';
+  var snippet = '';
+
+  while ((m = linkRe.exec(rest)) !== null) {
+    var txt = m[1].replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '');
+    if (txt.indexOf('![Image') === 0) continue;
+    if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/.*)?$/.test(txt)) {
+      if (!displayUrl) displayUrl = txt;
+      continue;
+    }
+    if (txt.length > snippet.length) {
+      snippet = txt;
+    }
+  }
+
+  if (!snippet) {
+    snippet = rest;
+  }
+
+  snippet = cleanSnippet(snippet);
+  if (!displayUrl) displayUrl = formatDisplayUrl(url, '');
+
+  return {
+    title: title,
+    url: url,
+    displayUrl: displayUrl,
+    favicon: fav,
+    snippet: snippet
+  };
+}
+
+/* ===================== DUAL-FORMAT JINA PARSER (DDG & BING) ===================== */
+function parseJinaMarkdown(text) {
+  var out = [];
+  if (!text) return out;
+
+  // 1. DuckDuckGo Lite format (1.[Title](url)\nSnippet\ndomain.com)
+  var ddgLiteRe = /(?:^|\n)\d+\.\[([^\]]+)\]\((https?:\/\/[^)]+)\)\s*\n([\s\S]*?)(?=(?:\n\d+\.\[|\n*Next Page|\n*© DuckDuckGo|$))/g;
+  var m;
+  while ((m = ddgLiteRe.exec(text)) !== null) {
+    var rawTitle = m[1];
+    var rawUrl = m[2];
+    var url = resolveDdgHref(rawUrl);
+    if (url.indexOf('duckduckgo.com/y.js') !== -1) {
+      var adMatch = url.match(/[?&]uddg=([^&]+)/);
+      if (adMatch) url = decodeURIComponent(adMatch[1]);
+    }
+    var title = stripHtml(rawTitle).replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '');
+    var lines = m[3].replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '').split('\n');
+    var cleanedLines = [];
+    for (var li = 0; li < lines.length; li++) {
+      var tl = lines[li].replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '');
+      if (tl) cleanedLines.push(tl);
+    }
+    var rawDisp = cleanedLines.length > 1 ? cleanedLines[cleanedLines.length - 1] : '';
+    var rawSnippet = (cleanedLines.length > 1 ? cleanedLines.slice(0, -1).join(' ') : (cleanedLines[0] || ''));
+    var snippet = cleanSnippet(rawSnippet);
+    var displayUrl = formatDisplayUrl(url, rawDisp);
+    var host = extractHostname(url);
+    var fav = host ? 'https://external-content.duckduckgo.com/ip3/' + encodeURIComponent(host) + '.ico' : '';
+
+    if (title && url) {
+      out.push({
+        title: title,
+        url: url,
+        displayUrl: displayUrl,
+        snippet: snippet,
+        favicon: fav
+      });
+    }
+  }
+
+  if (out.length > 0) return out;
+
+  // 2. DDG HTML & Bing Markdown sections (## [Title](url))
+  var sections = text.split(/(?:\r?\n)+(?=(?:\d+\.\s+)?##\s+\[)/);
+  for (var i = 0; i < sections.length; i++) {
+    var item = parseResultSection(sections[i]);
+    if (item) out.push(item);
+  }
+
+  // Deduplicate
+  var seen = {}, res = [];
+  for (var n = 0; n < out.length; n++) {
+    if (!seen[out[n].url]) {
+      seen[out[n].url] = 1;
+      res.push(out[n]);
+    }
+  }
+  return res;
+}
+
+/* ===================== DUCKDUCKGO INSTANT ANSWER API PARSER ===================== */
+function parseDdgApiResponse(d, q) {
+  var res = [];
+  if (!d) return res;
+  if (d.AbstractText && d.AbstractURL) {
+    res.push({
+      title: d.Heading || q,
+      snippet: cleanSnippet(d.AbstractText),
+      url: d.AbstractURL,
+      displayUrl: formatDisplayUrl(d.AbstractURL, d.AbstractSource || d.AbstractURL),
+      favicon: d.Image || ''
+    });
+  }
+  if (d.RelatedTopics && d.RelatedTopics.length) {
+    for (var i = 0; i < d.RelatedTopics.length; i++) {
+      var t = d.RelatedTopics[i];
+      if (t.Text && t.FirstURL) {
+        res.push({
+          title: t.Text.slice(0, 75) + (t.Text.length > 75 ? '...' : ''),
+          snippet: cleanSnippet(t.Text),
+          url: t.FirstURL,
+          displayUrl: formatDisplayUrl(t.FirstURL, ''),
+          favicon: (t.Icon && t.Icon.URL) ? t.Icon.URL : ''
+        });
+      }
+    }
+  }
+  return res;
+}
+
+function fetchDdgApi(q, callback) {
+  var isHttp = location.protocol === 'http:';
+  var proto = isHttp ? 'http:' : 'https:';
+  var url = proto + '//api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_redirect=1&no_html=1';
+
+  jsonp(url, 'callback', function (err, data) {
+    if (!err && data) {
+      callback(parseDdgApiResponse(data, q));
+    } else if (err && OLD_DEVICE && proto === 'https:') {
+      /* Старые устройства (Android 1.6–2.3, Symbian) не умеют современный TLS —
+         пробуем незащищённый http, mixed content им не страшен */
+      jsonp('http://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_redirect=1&no_html=1', 'callback', function (err2, data2) {
+        callback((!err2 && data2) ? parseDdgApiResponse(data2, q) : []);
+      }, 5000);
+    } else {
+      callback([]);
+    }
+  }, OLD_DEVICE ? 5000 : 1800);
+}
+
+/* ===================== PRIMARY DUCKDUCKGO & BING SEARCH VIA JINA ===================== */
+function fetchWebSearchViaJina(q, page, callback) {
+  var s = (page - 1) * 30;
+  var ddgTarget = 'https://duckduckgo.com/html/?q=' + encodeURIComponent(q) + (s ? '&s=' + s : '');
+  var bingTarget = 'https://www.bing.com/search?q=' + encodeURIComponent(q) + (page > 1 ? '&first=' + ((page - 1) * 10 + 1) : '');
+  var to = OLD_DEVICE ? 11000 : 4500;
+
+  function tryFetch(targetUrl, nextFallback) {
+    function handle(err, text) {
+      if (!err && text && text.length > 80) {
+        var items = parseJinaMarkdown(text);
+        if (items && items.length > 0) {
+          callback(null, items);
+          return;
+        }
+      }
+      /* Ретрай по http для раритетов без современного TLS */
+      if (OLD_DEVICE && location.protocol === 'https:') {
+        makeRequest('http://r.jina.ai/' + targetUrl, function (err2, text2) {
+          if (!err2 && text2 && text2.length > 80) {
+            var items2 = parseJinaMarkdown(text2);
+            if (items2 && items2.length > 0) {
+              callback(null, items2);
+              return;
+            }
+          }
+          if (nextFallback) {
+            nextFallback();
+          } else {
+            callback(err2 || err || new Error('no results'), null);
+          }
+        }, to);
+        return;
+      }
+      if (nextFallback) {
+        nextFallback();
+      } else {
+        callback(err || new Error('no results'), null);
+      }
+    }
+
+    makeRequest('https://r.jina.ai/' + targetUrl, handle, to);
+  }
+
+  // 1. Try DuckDuckGo HTML via Jina
+  tryFetch(ddgTarget, function () {
+    // 2. Secondary fallback: Bing via Jina
+    tryFetch(bingTarget, null);
+  });
+}
+var fetchDdgLiteWebSearch = fetchWebSearchViaJina;
+
+/* ===================== PARALLEL ACCELERATED WEB SEARCH ===================== */
+function fetchWebSearch(q, page, callback) {
+  var delivered = false;
+
+  function complete(items, isFallback, source) {
+    if (delivered) return;
+    delivered = true;
+    callback(items, isFallback, source);
+  }
+
+  // 1. Always use the same-origin backend (/api/search, PHP + SearXNG on the phone).
+  // Работает по JSONP с любого адреса и порта (в том числе с телефона в локальной сети).
+  var apiBase = SEARCH_API || '';
+  /* JSONP: работает без CORS и fetch, т.е. и на старых устройствах; SearXNG может думать до ~25 секунд */
+  jsonp(apiBase + '/api/search?q=' + encodeURIComponent(q) + (page > 1 ? '&page=' + page : ''), 'callback', function (err, data) {
+    if (!err && data && data.results && data.results.length > 0) {
+      var localItems = data.results;
+      for (var li = 0; li < localItems.length; li++) localItems[li].snippetIsHtml = true;
+      complete(localItems, false, 'local_api');
+      return;
+    }
+    runPrimarySearch();
+  }, 25000);
+  return;
+
+  function runPrimarySearch() {
+    // 2. Primary Web Search: DuckDuckGo HTML & Bing parsed via Jina Reader
+    fetchWebSearchViaJina(q, page, function (err, items) {
+      if (!err && items && items.length > 0) {
+        complete(items, false, 'jina_web');
+      } else {
+        // 3. Secondary Fallback: DuckDuckGo Instant Answer API (JSONP / CORS)
+        fetchDdgApi(q, function (ddgItems) {
+          if (ddgItems && ddgItems.length > 0) {
+            complete(ddgItems, true, 'ddg_api');
+          } else {
+            complete([], false, 'none');
+          }
+        });
+      }
+    });
+
+    // Резервный предохранитель, если Jina/DDG зависли (не мешает основному поиску)
+    setTimeout(function () {
+      if (delivered) return;
+      fetchDdgApi(q, function (ddgItems) {
+        if (ddgItems && ddgItems.length > 0) {
+          complete(ddgItems, true, 'ddg_api');
+        } else {
+          complete([], false, 'none');
+        }
+      });
+    }, OLD_DEVICE ? 20000 : 12000);
+  }
+}
+
+
+/* ===================== UI RENDERING & CACHING ===================== */
+function renderResults(items, isFallback) {
+  var box = document.getElementById('results');
+  if (!box) return;
+  if (!items || !items.length) {
+    showFallbackSearch(curQuery);
+    return;
+  }
+  var html = '';
+
+  for (var i = 0; i < items.length; i++) {
+    var r = items[i];
+    var fav = r.favicon ? '<span class="res-favicon"><img src="' + esc(r.favicon) + '" alt="" width="16" height="16" onerror="this.onerror=null; this.style.display=\'none\';" /></span>' : '';
+    html += '<div class="res">' + fav +
+      '<div class="res-head"><a href="' + esc(r.url) + '" target="_blank">' + esc(r.title) + '</a></div>' +
+      (r.snippet ? '<div class="res-desc">' + (r.snippetIsHtml ? r.snippet : esc(r.snippet)) + '</div>' : '') +
+      (r.displayUrl ? '<div class="res-url"><a href="' + esc(r.url) + '" target="_blank">' + esc(r.displayUrl) + '</a></div>' : '') +
+      '</div>';
+  }
+
+  box.innerHTML = html;
+
+  var sres = document.getElementById('sres');
+  var cntSites = document.getElementById('cntSites');
+  var cntDocs = document.getElementById('cntDocs');
+  if (sres) sres.style.visibility = 'visible';
+  if (cntSites) cntSites.innerHTML = String(Math.min(items.length, 10));
+  if (cntDocs) cntDocs.innerHTML = String(items.length * 3);
+}
+
+function renderPager(totalItems) {
+  var p = document.getElementById('pager');
+  if (!p) return;
+  if (totalItems < 3) {
+    p.innerHTML = '';
+    return;
+  }
+  var html = '';
+  if (curPage > 1) {
+    html += '<a href="search.html?q=' + encodeURIComponent(curQuery) + '&page=' + (curPage - 1) + '">&larr; назад</a>';
+  }
+  html += '<b>стр. ' + curPage + '</b>';
+  html += '<a href="search.html?q=' + encodeURIComponent(curQuery) + '&page=' + (curPage + 1) + '">дальше &rarr;</a>';
+  p.innerHTML = html;
+}
+
+function showFallbackSearch(q) {
+  var box = document.getElementById('results');
+  var eb = document.getElementById('errbox');
+  var html = '<div class="notFound">' +
+    '<p>По запросу «<b>' + esc(q) + '</b>» ничего не найдено.</p>' +
+    '<p style="margin-top:10px; color:#555; font-size:12px;">Рекомендации:</p>' +
+    '<ul style="margin:5px 0 15px 22px; color:#555; font-size:12px; line-height:1.6;">' +
+    '<li>Убедитесь, что все слова написаны без ошибок.</li>' +
+    '<li>Попробуйте использовать другие ключевые слова или более общие понятия.</li>' +
+    '</ul>' +
+    '<div style="margin:0 0 15px; font-size:12px;">Искать «<b>' + esc(curQuery) + '</b>» в <a href="https://lite.duckduckgo.com/lite/?q=' + encodeURIComponent(curQuery) + '" target="_blank">обычном поиске (DuckDuckGo Lite)</a>' +
+    (OLD_DEVICE ? ' — работать будет даже на старом телефоне.' : '') + '</div>' +
+    '<div style="margin-top:16px; padding-top:14px; border-top:1px dashed #d0d7e2; font-size:12px;">' +
+    '<b>Разделы soap:</b> ' +
+    '<a href="index.html" style="margin:0 8px;">Главная</a> &middot; ' +
+    '<a href="search.html?q=игры" style="margin:0 8px;">Игры</a> &middot; ' +
+    '<a href="search.html?q=погода" style="margin:0 8px;">Погода</a> &middot; ' +
+    '<a href="chat.html" style="margin:0 8px;">Чат</a>' +
+    '</div>' +
+    '</div>';
+
+  if (box) {
+    box.innerHTML = html;
+  } else if (eb) {
+    eb.style.display = 'block';
+    eb.innerHTML = html;
+  }
+}
+
+function runSearch() {
+  if (window.initBannerRotator) {
+    try { initBannerRotator('searchBanner', 6000); } catch (e) {}
+  }
+  curQuery = getParam('q');
+  curPage = parseInt(getParam('page') || '1', 10) || 1;
+
+  var qEl = document.getElementById('q');
+  if (qEl) {
+    qEl.value = curQuery;
+    var onInput = function () {
+      updateSearchEngineLinks(qEl.value);
+    };
+    if (qEl.addEventListener) {
+      qEl.addEventListener('input', onInput, false);
+      qEl.addEventListener('keyup', onInput, false);
+      qEl.addEventListener('change', onInput, false);
+    } else if (qEl.attachEvent) {
+      qEl.attachEvent('onkeyup', onInput);
+      qEl.attachEvent('onchange', onInput);
+    }
+  }
+
+  updateSearchEngineLinks(curQuery);
+
+  var resultsBox = document.getElementById('results');
+  var loadingBox = document.getElementById('loading');
+  var errBox = document.getElementById('errbox');
+  var pagerBox = document.getElementById('pager');
+
+  if (!curQuery) {
+    if (resultsBox) resultsBox.innerHTML = '<div class="notFound"><p>Введите запрос в строку поиска.</p></div>';
+    return;
+  }
+  document.title = curQuery + ' — Поиск@soap';
+
+  // Fast check: internal portal pages matching query (bonus results)
+  var siteMatches = searchSiteIndex(curQuery);
+
+  // Check fast in-memory & session cache
+  var cacheKey = curQuery + '_' + curPage;
+  var cached = MEM_CACHE[cacheKey];
+  if (!cached) {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        var raw = sessionStorage.getItem('soap_s_' + cacheKey);
+        if (raw) cached = safeJsonParse(raw);
+      }
+    } catch (e) {}
+  }
+
+  if (cached && cached.items && cached.items.length) {
+    if (loadingBox) loadingBox.style.display = 'none';
+    renderResults(cached.items, cached.isFallback);
+    renderPager(cached.items.length);
+    return;
+  }
+
+  if (loadingBox) loadingBox.style.display = 'block';
+  if (errBox) errBox.style.display = 'none';
+  if (resultsBox) resultsBox.innerHTML = '';
+  if (pagerBox) pagerBox.innerHTML = '';
+
+  // Execute web parser!
+  fetchWebSearch(curQuery, curPage, function (webItems, isFallback) {
+    if (loadingBox) loadingBox.style.display = 'none';
+    var combined = [];
+    var seen = {};
+
+    // 1. If portal section matches query (e.g. "чат", "погода", "игры"), prepend top match
+    if (siteMatches && siteMatches.length > 0) {
+      for (var s = 0; s < Math.min(siteMatches.length, 2); s++) {
+        seen[siteMatches[s].url] = 1;
+        combined.push(siteMatches[s]);
+      }
+    }
+
+    // 2. Add all parsed web search results
+    if (webItems && webItems.length > 0) {
+      for (var w = 0; w < webItems.length; w++) {
+        if (!seen[webItems[w].url]) {
+          seen[webItems[w].url] = 1;
+          combined.push(webItems[w]);
+        }
+      }
+    }
+
+    if (combined && combined.length > 0) {
+      var entry = { items: combined, isFallback: !!isFallback };
+      MEM_CACHE[cacheKey] = entry;
+      try {
+        if (typeof sessionStorage !== 'undefined' && !isFallback) {
+          sessionStorage.setItem('soap_s_' + cacheKey, window.JSON.stringify(entry));
+        }
+      } catch (e) {}
+      renderResults(combined, isFallback);
+      renderPager(combined.length);
+    } else {
+      showFallbackSearch(curQuery);
+    }
+  });
+}
+
+/* Cross-browser DOM ready */
+function onReady(fn) {
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    fn();
+  } else if (document.addEventListener) {
+    document.addEventListener('DOMContentLoaded', fn, false);
+  } else if (window.attachEvent) {
+    window.attachEvent('onload', fn);
+  } else {
+    var old = window.onload;
+    window.onload = function () { if (old) old(); fn(); };
+  }
+}
+
+onReady(runSearch);
+</script>
+</body>
+</html>
+

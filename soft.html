@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru" lang="ru">
+<head>
+<title>Софт@soap</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="shortcut icon" href="assets/img/ii/r/favicon.ico" type="image/x-icon" />
+<style>
+html, body {margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; width: 100%; background: #fff; color: #333;}
+a {color: #0857A6;}
+a:hover {color: #F26D00;}
+#hdr {width: 100%; box-sizing: border-box; padding: 10px 20px 0 20px; border-bottom: 1px solid #c5d5e8; background: #f4f8fc;}
+#hdrT {width: 100%; border-collapse: collapse;}
+#hdrT td {vertical-align: middle; padding: 0 0 8px 0;}
+#hdrLogo {width: 250px;}
+#hdrLogo img {border: 0; display: block;}
+#hdrNav {font-size: 12px; padding-left: 10px;}
+#hdrNav a {margin-right: 14px;}
+#hdrSearch {white-space: nowrap;}
+.pg-crumbs-right #hdrSearch input[type=text] {width: 220px; padding: 2px 6px; font-size: 12px;}
+.pg-crumbs-right #hdrSearch button {padding: 2px 10px; font-size: 12px;}
+#hdrSearch input[type=text] {width: 260px; padding: 4px 6px; font-size: 13px; border: 1px solid #7f9db9;}
+#hdrSearch button {padding: 4px 14px; font-size: 13px; font-weight: bold; color: #fff; background: #00468c; border: 1px solid #003366; cursor: pointer;}
+#hdrSearch button:hover {background: #0058ad;}
+#softTabs {padding: 6px 20px 0 20px; border-bottom: 2px solid #00468c; background: #fff;}
+#softTabs a {display: inline-block; padding: 6px 18px; font-size: 13px; font-weight: bold; text-decoration: none; color: #00468c; background: #eef3f9; border: 1px solid #c5d5e8; border-bottom: none; margin-right: 2px;}
+#softTabs a.active {background: #00468c; color: #fff; border-color: #00468c;}
+#layout {display: table; width: 100%; -moz-box-sizing: border-box; box-sizing: border-box; padding: 14px 20px 30px 20px; table-layout: fixed;}
+#side {display: table-cell; width: 220px; vertical-align: top; padding-right: 18px;}
+#main {display: table-cell; vertical-align: top;}
+.box {border: 1px solid #c5d5e8; margin-bottom: 14px; background: #fff;}
+.box h3 {margin: 0; padding: 6px 10px; font-size: 13px; color: #00468c; background: #eef3f9; border-bottom: 1px solid #c5d5e8;}
+.box ul {list-style: none; margin: 0; padding: 4px 0;}
+.box li a {display: block; padding: 4px 10px; font-size: 13px; text-decoration: none;}
+.box li a:hover {background: #fff4e8;}
+.box li a.cur {background: #00468c; color: #fff; font-weight: bold;}
+.box li a span {color: #999; font-size: 11px;}
+.box li a.cur span {color: #cfe0f3;}
+#crumbs {font-size: 12px; color: #666; padding-bottom: 8px;}
+#softStatus {font-size: 13px; color: #666; padding: 4px 0 10px 0;}
+#softResults {margin: 0 -6px;}
+.appCard {float: left; width: 33.33%; -moz-box-sizing: border-box; box-sizing: border-box; padding: 0 6px 12px 6px;}
+.appIn {border: 1px solid #d5e0ec; background: #fff; padding: 10px; height: 172px; overflow: hidden; position: relative;}
+.appIn:hover {border-color: #F26D00;}
+.appIcon {float: left; width: 56px; height: 56px; margin-right: 10px;}
+.appIcon img {width: 54px; height: 54px; border: 1px solid #ddd; background: #fafafa;}
+.appTitle {display: block; font-size: 14px; font-weight: bold; color: #0857a6; text-decoration: none; line-height: 1.2em; max-height: 2.4em; overflow: hidden;}
+.appTitle:hover {text-decoration: underline;}
+.appMeta {font-size: 11px; color: #888; margin: 3px 0 6px 0; height: 28px; overflow: hidden;}
+.appDesc {clear: both; font-size: 12px; color: #444; line-height: 1.35em; height: 4.1em; overflow: hidden;}
+.appAct {position: absolute; left: 10px; bottom: 8px;}
+.appAct a.dl {display: inline-block; font-size: 12px; font-weight: bold; color: #fff; background: #2e8b2e; padding: 3px 12px; text-decoration: none; margin-right: 8px;}
+.appAct a.dl:hover {background: #37a337; color: #fff;}
+.appAct a.more {font-size: 11px;}
+.clr {clear: both;}
+#softPager {text-align: center; padding: 10px 0;}
+#softPager a {display: inline-block; padding: 3px 9px; margin: 0 2px; font-size: 13px; border: 1px solid #c5d5e8; text-decoration: none;}
+#softPager a.cur {background: #00468c; color: #fff; border-color: #00468c;}
+#softPager a:hover {background: #eef3f9;}
+.softNote {font-size: 11px; color: #888; padding: 6px 0;}
+#foot {border-top: 1px solid #c5d5e8; padding: 10px 20px; font-size: 11px; color: #777; background: #f4f8fc;}
+@media (max-width: 900px) {.appCard {width: 50%;}}
+@media (max-width: 640px) {
+  #hdrLogo {width: 100%; display: block;}
+  #hdrT, #hdrT tbody, #hdrT tr, #hdrT td {display: block; width: 100%; box-sizing: border-box;}
+  #hdrSearch {text-align: left;}
+  #hdrSearch input[type=text] {width: 60%;}
+  #layout, #side, #main {display: block; width: 100%; box-sizing: border-box; padding-right: 0;}
+  .appCard {width: 100%;}
+  .appIn {height: auto; min-height: 150px; padding-bottom: 40px;}
+}
+</style>
+<link rel="stylesheet" type="text/css" href="assets/css/topbar.css" />
+<link rel="stylesheet" type="text/css" href="assets/css/page.css" />
+</head>
+<body id="section-www">
+<script type="text/javascript" src="assets/js/topbar.js"></script>
+
+<!-- Top Blue Header -->
+<div class="pg-header"><div class="pg-header-inner">
+  <a href="index.html" class="pg-logo"><img src="assets/img/softlogo.gif" alt="проги@soap" /></a>
+  <div class="pg-nav"><a href="index.html">Главная</a><a href="search.html">Поиск</a><a href="chat.html">Чат</a><a href="soft.html" class="active">Софт</a><a href="https://openvk.org/" target="_blank">OpenVK</a><a href="https://mrim.su/" target="_blank">Renaissance</a><a href="about.html">О компании</a><a href="help.html">Помощь</a></div>
+</div></div>
+<div class="pg-crumbs"><div class="pg-crumbs-inner"><div class="pg-crumbs-right"><span id="hdrSearch"><input type="text" id="softQ" placeholder="Найти программу…" autocomplete="off" onkeydown="if(event.keyCode===13){event.preventDefault();doSoftSearch();}" /> <button type="button" onclick="doSoftSearch();">Найти</button></span></div><a href="index.html">Главная</a> &raquo; <span>Софт@soap</span></div></div>
+
+<div id="softTabs">
+  <a href="#" id="tabLuna" onclick="return switchStore('luna');">LunaStore (Windows)</a><a href="#" id="tabOld" onclick="return switchStore('oldmarket');">OldMarket (Android)</a><a href="#" id="tabOdd" onclick="return switchStore('oddmarket');">OddMarket (Android)</a>
+</div>
+
+<div id="layout">
+  <div id="side">
+    <div class="box"><h3>Категории</h3><ul id="catList"><li><a href="#" class="cur">Загрузка…</a></li></ul></div>
+    <div class="box" id="platBox" style="display:none"><h3>Система</h3><ul id="platList"></ul></div>
+  </div>
+  <div id="main">
+    <div id="crumbs"></div>
+    <div id="softStatus">Загрузка…</div>
+    <div id="softResults"></div>
+    <div class="clr"></div>
+    <div id="softPager"></div>
+    <div class="softNote" id="softNote"></div>
+  </div>
+</div>
+<!-- Footer -->
+<div class="pg-footer">
+<div class="pg-footer-nav">
+  <a href="index.html">Главная</a> &middot;
+  <a href="search.html">Поиск</a> &middot;
+  <a href="m.html">Мобильная версия</a> &middot;
+  <a href="chat.html">Чат</a> &middot;
+  <a href="about.html">О компании</a> &middot;
+  <a href="adv.html">Реклама</a> &middot;
+  <a href="help.html">Помощь</a> &middot;
+  <a href="https://openvk.org/soap" target="_blank">Группа в ОВК</a> &middot;
+  <a href="https://t.me/soap_fun" target="_blank">ТГ канал</a> &middot;
+  <a href="https://github.com/nekxd/soap" target="_blank">GitHub</a>
+</div>
+<div>&copy; Никита Яндиев (Nekich/ynd), 2025–2026</div>
+</div>
+
+<script type="text/javascript">
+var BACKEND = '';
+var STORE = 'luna';
+var PAGE = 1;
+var LIMIT = 12;
+var LAST_Q = '';
+var CAT = '';
+var PLAT = '';
+var CATS = {luna: null, oldmarket: null, oddmarket: null};
+
+var jsonpSeq = 0;
+function jsonp(url, callbackParam, callback, timeoutMs) {
+  timeoutMs = timeoutMs || 15000;
+  var callbackName = '_soap_soft_' + (++jsonpSeq) + '_' + Math.floor(Math.random() * 100000);
+  var script = document.createElement('script');
+  var timer = null;
+  var done = false;
+  function cleanup() {
+    if (timer) clearTimeout(timer);
+    try { window[callbackName] = function () {}; } catch (e) { window[callbackName] = undefined; }
+    setTimeout(function () {
+      if (script && script.parentNode) { try { script.parentNode.removeChild(script); } catch (e) {} }
+    }, 100);
+  }
+  window[callbackName] = function (data) {
+    if (done) return;
+    done = true; cleanup(); callback(null, data);
+  };
+  timer = setTimeout(function () {
+    if (done) return;
+    done = true; cleanup(); callback(new Error('timeout'), null);
+  }, timeoutMs);
+  script.type = 'text/javascript';
+  script.charset = 'utf-8';
+  script.src = url + (url.indexOf('?') === -1 ? '?' : '&') + callbackParam + '=' + callbackName;
+  script.onerror = function () {
+    if (done) return;
+    done = true; cleanup(); callback(new Error('script error'), null);
+  };
+  var head = document.getElementsByTagName('head')[0] || document.documentElement;
+  head.appendChild(script);
+}
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function truncate(s, n) {
+  s = String(s || '');
+  return s.length > n ? s.slice(0, n - 1) + '…' : s;
+}
+function getParam(name) {
+  var m = location.search.match(new RegExp('[?&]' + name + '=([^&]*)'));
+  return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+}
+
+function storeTitle() {
+  if (STORE === 'oldmarket') return 'OldMarket (Android)';
+  if (STORE === 'oddmarket') return 'OddMarket (Android)';
+  return 'LunaStore (Windows)';
+}
+function sourceNote(store) {
+  if (store === 'oldmarket') return 'Источник: <a href="http://oldmarket.xyz" target="_blank" rel="noopener">OldMarket</a> &mdash; каталог приложений для старых Android.';
+  if (store === 'oddmarket') return 'Источник: <a href="https://oddmarket.ct.ws" target="_blank" rel="noopener">OddMarket (oddmarket.ct.ws)</a> &mdash; альтернативный каталог Android-приложений.';
+  return 'Источник: <a href="https://lunastore.app" target="_blank" rel="noopener">LunaStore</a> &mdash; каталог программ и игр для Windows.';
+}
+
+function renderSide() {
+  var d = CATS[STORE];
+  var list = document.getElementById('catList');
+  var plist = document.getElementById('platList');
+  var pbox = document.getElementById('platBox');
+  var html = '<li><a href="#" class="' + (CAT === '' ? 'cur' : '') + '" onclick="return setCat(\'\');">Все программы</a></li>';
+  var cats = (d && d.categories) || [];
+  for (var i = 0; i < cats.length; i++) {
+    var c = cats[i];
+    html += '<li><a href="#" class="' + (CAT === c.code ? 'cur' : '') + '" onclick="return setCat(\'' + esc(c.code) + '\');">'
+      + esc(c.name) + (c.count ? ' <span>(' + c.count + ')</span>' : '') + '</a></li>';
+  }
+  list.innerHTML = html;
+
+  var plats = (d && d.platforms) || [];
+  if (STORE === 'luna' && plats.length) {
+    var ph = '<li><a href="#" class="' + (PLAT === '' ? 'cur' : '') + '" onclick="return setPlat(\'\');">Любая</a></li>';
+    for (var j = 0; j < plats.length; j++) {
+      ph += '<li><a href="#" class="' + (PLAT === plats[j].code ? 'cur' : '') + '" onclick="return setPlat(\'' + esc(plats[j].code) + '\');">' + esc(plats[j].name) + '</a></li>';
+    }
+    plist.innerHTML = ph;
+    pbox.style.display = 'block';
+  } else {
+    pbox.style.display = 'none';
+  }
+}
+
+function catName() {
+  var d = CATS[STORE];
+  if (!CAT || !d) return '';
+  for (var i = 0; i < d.categories.length; i++) if (d.categories[i].code === CAT) return d.categories[i].name;
+  return '';
+}
+
+function loadCats(cb) {
+  if (CATS[STORE]) { renderSide(); cb(); return; }
+  var s = STORE;
+  jsonp(BACKEND + '/api/soft/categories?store=' + s, 'callback', function (err, data) {
+    CATS[s] = (!err && data) ? data : {categories: [], platforms: []};
+    if (s === STORE) { renderSide(); cb(); }
+  }, 20000);
+}
+
+function renderApps(data) {
+  var box = document.getElementById('softResults');
+  var status = document.getElementById('softStatus');
+  var note = document.getElementById('softNote');
+  var results = (data && data.results) || [];
+  var store = (data && data.store) || STORE;
+
+  var crumbs = '<a href="index.html">Главная</a> &raquo; <a href="soft.html">Софт</a> &raquo; ' + esc(storeTitle());
+  if (catName()) crumbs += ' &raquo; ' + esc(catName());
+  document.getElementById('crumbs').innerHTML = crumbs;
+
+  if (!results.length) {
+    box.innerHTML = '';
+    document.getElementById('softPager').innerHTML = '';
+    if (store === 'oddmarket') {
+      status.innerHTML = 'В каталоге OddMarket сейчас нет приложений.';
+      note.innerHTML = sourceNote('oddmarket') + '<br />' + esc((data && data.notice) ? data.notice : 'Каталог пока пуст.') + ' <a href="https://oddmarket.ct.ws" target="_blank" rel="noopener">Открыть сайт OddMarket</a>';
+    } else {
+      status.innerHTML = 'Ничего не найдено.';
+      note.innerHTML = sourceNote(store);
+    }
+    return;
+  }
+  status.innerHTML = 'Найдено: <b>' + (data.count || results.length) + '</b>' + (LAST_Q ? ' по запросу «' + esc(LAST_Q) + '»' : '');
+
+  var html = '';
+  for (var i = 0; i < results.length; i++) {
+    var a = results[i];
+    var icon = a.icon ? '<img src="' + esc(a.icon) + '" alt="" onerror="this.style.visibility=\'hidden\'" />' : '';
+    var meta = [];
+    if (a.version) meta.push('v' + esc(a.version));
+    if (a.developer) meta.push(esc(a.developer));
+    if (a.category) meta.push(esc(a.category));
+    else if (a.platforms) meta.push(esc(a.platforms));
+    if (a.downloads) meta.push(a.downloads + ' скач.');
+    if (a.rating) meta.push('&#9733; ' + a.rating);
+
+    var dl;
+    if (store === 'oldmarket') {
+      dl = '<a class="dl" href="' + esc(a.download_url) + '">Скачать</a>';
+    } else if (store === 'oddmarket') {
+      dl = a.download_url
+        ? '<a class="dl" href="' + esc(a.download_url) + '" target="_blank" rel="noopener">Скачать</a>'
+        : '<a class="dl" href="' + esc(a.url) + '" target="_blank" rel="noopener">Открыть в OddMarket</a>';
+    } else {
+      dl = '<a class="dl" href="#" onclick="return lunaDownload(' + a.id + ');">Скачать</a>';
+    }
+    html += '<div class="appCard"><div class="appIn">'
+      + '<div class="appIcon">' + icon + '</div>'
+      + '<a class="appTitle" href="' + esc(a.url) + '" target="_blank">' + esc(a.title) + '</a>'
+      + '<div class="appMeta">' + meta.join(' &bull; ') + '</div>'
+      + '<div class="appDesc">' + esc(truncate(a.description, 150)) + '</div>'
+      + '<div class="appAct">' + dl + '<a class="more" href="' + esc(a.url) + '" target="_blank">Подробнее</a></div>'
+      + '</div></div>';
+  }
+  box.innerHTML = html;
+  note.innerHTML = sourceNote(store);
+}
+
+function renderPager(data) {
+  var pager = document.getElementById('softPager');
+  if (STORE === 'oddmarket' && data && (typeof data.hasMore !== 'undefined' || typeof data.hasPrev !== 'undefined')) {
+    var oh = '';
+    if (data.hasPrev || PAGE > 1) oh += '<a href="#" onclick="return gotoPage(' + (PAGE - 1) + ');">&laquo; Назад</a>';
+    oh += '<a href="#" class="cur" onclick="return false;">' + PAGE + '</a>';
+    if (data.hasMore) oh += '<a href="#" onclick="return gotoPage(' + (PAGE + 1) + ');">Вперёд &raquo;</a>';
+    pager.innerHTML = oh;
+    return;
+  }
+  var total = data.count || 0;
+  var pages = Math.ceil(total / LIMIT);
+  if (pages <= 1) { pager.innerHTML = ''; return; }
+  var html = '';
+  var start = Math.max(1, PAGE - 3);
+  var end = Math.min(pages, PAGE + 3);
+  if (PAGE > 1) html += '<a href="#" onclick="return gotoPage(' + (PAGE - 1) + ');">&laquo; Назад</a>';
+  for (var p = start; p <= end; p++) {
+    html += '<a href="#" class="' + (p === PAGE ? 'cur' : '') + '" onclick="return gotoPage(' + p + ');">' + p + '</a>';
+  }
+  if (PAGE < pages) html += '<a href="#" onclick="return gotoPage(' + (PAGE + 1) + ');">Вперёд &raquo;</a>';
+  pager.innerHTML = html;
+}
+
+function loadSoft() {
+  var status = document.getElementById('softStatus');
+  status.innerHTML = 'Загрузка…';
+  document.getElementById('softResults').innerHTML = '';
+  document.getElementById('softPager').innerHTML = '';
+
+  var url = BACKEND + '/api/soft?store=' + encodeURIComponent(STORE) + '&page=' + PAGE + '&limit=' + LIMIT;
+  if (LAST_Q) url += '&q=' + encodeURIComponent(LAST_Q);
+  if (CAT) url += '&cat=' + encodeURIComponent(CAT);
+  if (PLAT && STORE === 'luna') url += '&plat=' + encodeURIComponent(PLAT);
+
+  jsonp(url, 'callback', function (err, data) {
+    if (err || !data) {
+      status.innerHTML = 'Не удалось загрузить каталог. Попробуйте позже.';
+      return;
+    }
+    renderApps(data);
+    renderPager(data);
+  }, STORE === 'oddmarket' ? 60000 : 25000);
+}
+
+function refresh() {
+  updateTabs();
+  loadCats(function () { loadSoft(); });
+}
+
+function switchStore(store) {
+  STORE = store; PAGE = 1; LAST_Q = ''; CAT = ''; PLAT = '';
+  document.getElementById('softQ').value = '';
+  try { history.replaceState(null, '', 'soft.html?store=' + store); } catch (e) {}
+  refresh();
+  return false;
+}
+function setCat(c) { CAT = c; PAGE = 1; renderSide(); loadSoft(); return false; }
+function setPlat(p) { PLAT = p; PAGE = 1; renderSide(); loadSoft(); return false; }
+
+function updateTabs() {
+  document.getElementById('tabLuna').className = (STORE === 'luna') ? 'active' : '';
+  document.getElementById('tabOld').className = (STORE === 'oldmarket') ? 'active' : '';
+  document.getElementById('tabOdd').className = (STORE === 'oddmarket') ? 'active' : '';
+}
+
+function doSoftSearch() {
+  LAST_Q = document.getElementById('softQ').value.replace(/^\s+|\s+$/g, '');
+  PAGE = 1;
+  loadSoft();
+  return false;
+}
+
+function gotoPage(p) {
+  PAGE = p;
+  loadSoft();
+  window.scrollTo(0, 0);
+  return false;
+}
+
+function lunaDownload(id) {
+  var url = BACKEND + '/api/luna/distributions?id=' + id;
+  jsonp(url, 'callback', function (err, data) {
+    if (err || !data || !data.results || !data.results.length) {
+      soapAlert('Не удалось получить ссылку на скачивание.', null, {title: 'Софт@soap'});
+      return;
+    }
+    var picked = null;
+    for (var i = 0; i < data.results.length; i++) {
+      if (data.results[i].has_download && data.results[i].download_url) { picked = data.results[i]; break; }
+    }
+    if (!picked) { soapAlert('У этого приложения нет доступных сборок.', null, {title: 'Софт@soap'}); return; }
+    window.location.href = picked.download_url;
+  }, 15000);
+  return false;
+}
+
+(function () {
+  var s = getParam('store');
+  if (s === 'oldmarket' || s === 'luna' || s === 'oddmarket') STORE = s;
+  var q = getParam('q');
+  if (q) { LAST_Q = q; document.getElementById('softQ').value = q; }
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Опа! — soap временно офлайн</title>
+<link rel="shortcut icon" href="assets/img/ii/r/favicon.ico" type="image/x-icon" />
+<style>
+body {margin: 0; padding: 20px 30px; background: #fff; color: #000; font-family: "Times New Roman", Times, serif; font-size: 17px; line-height: 1.3;}
+#wrap {display: table; max-width: 760px;}
+#pics {display: table-cell; vertical-align: top; width: 130px; padding-right: 50px; text-align: center;}
+#pics img {display: block; width: 115px; height: auto; margin: 0 auto 24px auto; border: 0;}
+#text {display: table-cell; vertical-align: top;}
+h1 {font-size: 24px; margin: 0 0 18px 0;}
+p {margin: 0 0 16px 0;}
+a {color: #00e;}
+a:visited {color: #551a8b;}
+@media (max-width: 560px) {
+  body {padding: 14px;}
+  #wrap, #pics, #text {display: block; width: auto; padding: 0;}
+  #pics img {display: inline-block; width: 90px; margin: 0 8px 14px 0;}
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="pics">
+    <img src="assets/img/offline/photo.jpg" alt="" onerror="this.style.display='none';" />
+    <img src="assets/img/offline/at_dead.svg" alt="@ x_x" />
+  </div>
+  <div id="text">
+    <h1>Опа!</h1>
+    <p>soap временно находится в офлайне, причины &mdash; слишком большая активность/DDoS-атака/тех. работы.</p>
+    <p>Пожалуйста, проверьте наши официальные аккаунты, допустим <a href="https://t.me/soap_fun" target="_blank">Telegram</a> либо <a href="https://openvk.org/soap" target="_blank">OpenVK</a> для получения информации по поводу сайта.</p>
+    <p>Приносим свои извинения.</p>
+  </div>
+</div>
+<script type="text/javascript">
+(function () {
+  var q = String(window.location.search || '');
+  if (/[?&]preview=1/.test(q)) return;
+  var m = q.match(/[?&]back=([^&]*)/), back = 'index.html';
+  if (m) { try { back = decodeURIComponent(m[1]); } catch (e) {} }
+  if (!/^[A-Za-z0-9_.-]+\.html([?#].*)?$/.test(back)) back = 'index.html';
+  function check() {
+    var x;
+    try { x = new XMLHttpRequest(); } catch (e) { return; }
+    x.open('GET', 'account.php?action=me&_=' + new Date().getTime(), true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || x.status !== 200) return;
+      var r = null;
+      try { r = JSON.parse(x.responseText); } catch (e) {}
+      if (r && r.ok && !r.maintenance) window.location.replace(back);
+    };
+    x.send(null);
+  }
+  check();
+  setInterval(check, 60000);
+})();
+</script>
+</body>
+</html>
