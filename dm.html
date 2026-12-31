@@ -68,7 +68,15 @@ function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,
 function trim(s){ return String(s==null?'':s).replace(/^\s+|\s+$/g,''); }
 function fmtDate(ts){ if(!ts) return ''; var d=new Date(ts*1000); function p(n){return n<10?'0'+n:n;} return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes()); }
 function qs(name){ var m=(location.search||'').match(new RegExp('[?&]'+name+'=([^&]*)')); return m?decodeURIComponent(m[1].replace(/\+/g,' ')):''; }
+function getChatToken(){ try { return localStorage.getItem('soap_chat_token') || localStorage.getItem('chat_token') || ''; } catch(e){ return ''; } }
+function withToken(url, body){
+  var tok=getChatToken(); if(!tok) return {url:url,body:body};
+  if(body!==null && body!==undefined){ if(String(body).indexOf('token=')===-1) body += '&token='+encodeURIComponent(tok); }
+  else { if(String(url).indexOf('token=')===-1) url += (url.indexOf('?')===-1?'?':'&') + 'token='+encodeURIComponent(tok); }
+  return {url:url,body:body};
+}
 function api(url, body, cb){
+  var p=withToken(url,body); url=p.url; body=p.body;
   var x; try{x=new XMLHttpRequest();}catch(e){cb('XHR error');return;}
   x.open(body?'POST':'GET', url, true);
   x.onreadystatechange=function(){ if(x.readyState!==4) return; var d=null; try{d=JSON.parse(x.responseText);}catch(e){} cb(null,d,x.status); };
@@ -126,7 +134,7 @@ function loadThread(full){
     $('threadHead').innerHTML = '<img class="ava" src="'+esc(w.avatar_url||('avatar.php?u='+encodeURIComponent(w.local||'_')))+'" onerror="this.onerror=null;this.src=\'avatar.php?u=_\';" alt="" />' +
       '<b><a href="profile.html?u='+encodeURIComponent(w.local||'')+'">'+esc(w.nick||w.local||'')+'</a></b>' +
       (w.birthday_today ? ' <span style="color:#8a5200;font-weight:bold;">🎂 день рождения!</span>' : '') +
-      '<div class="hint">'+esc(w.first_name||'')+' '+esc(w.last_name||'')+' ('+esc(w.local||'')+'@soap.mail)</div><div style="clear:both"></div>';
+      '<div class="hint">'+esc(trim((w.first_name||'')+' '+(w.last_name||'')))+'</div><div style="clear:both"></div>';
     var msgs=d.messages||[];
     if(full) $('msgs').innerHTML='';
     for(var i=0;i<msgs.length;i++){

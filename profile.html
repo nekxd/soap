@@ -101,7 +101,16 @@ function fmtBirth(s){
   return parseInt(m[3],10)+' '+months[parseInt(m[2],10)-1]+' '+m[1];
 }
 function qs(name){ var m=(location.search||'').match(new RegExp('[?&]'+name+'=([^&]*)')); return m?decodeURIComponent(m[1].replace(/\+/g,' ')):''; }
+function getChatToken(){ try { return localStorage.getItem('soap_chat_token') || localStorage.getItem('chat_token') || ''; } catch(e){ return ''; } }
+function withToken(url, body){
+  var tok = getChatToken();
+  if(!tok) return {url:url, body:body};
+  if(body!==null && body!==undefined){ if(String(body).indexOf('token=')===-1) body += '&token='+encodeURIComponent(tok); }
+  else { if(String(url).indexOf('token=')===-1) url += (url.indexOf('?')===-1?'?':'&') + 'token='+encodeURIComponent(tok); }
+  return {url:url, body:body};
+}
 function api(url, body, cb){
+  var p = withToken(url, body); url=p.url; body=p.body;
   var x; try{x=new XMLHttpRequest();}catch(e){cb('XHR error');return;}
   x.open(body?'POST':'GET', url, true);
   x.onreadystatechange=function(){ if(x.readyState!==4) return; var d=null; try{d=JSON.parse(x.responseText);}catch(e){} cb(null,d,x.status); };
@@ -116,7 +125,7 @@ function render(profile, posts, isMe, isFriend, canPost){
   $('profileCard').style.display='block';
   var name = trim((profile.first_name||'')+' '+(profile.last_name||''));
   $('pName').innerHTML = esc(name || profile.nick || profile.local || 'Пользователь');
-  $('pNick').innerHTML = '@' + esc(profile.nick||profile.local||'') + ' <span class="hint">(' + esc(profile.local||'') + '@soap.mail)</span>';
+  $('pNick').innerHTML = '@' + esc(profile.nick||profile.local||'');
   $('crumbName').innerHTML = esc(profile.nick||profile.local||'Профиль');
   document.title = (profile.nick||profile.local||'Профиль') + ' — soap';
   var ava = profile.avatar_url || ('avatar.php?u=' + encodeURIComponent(profile.local||'_'));

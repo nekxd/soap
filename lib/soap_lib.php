@@ -566,6 +566,17 @@ function soap_account_by_local(string $local): ?array {
     return is_array($acc) ? $acc : null;
 }
 
+function soap_current_account(): ?array {
+    $cur = soap_session_current();
+    if ($cur && isset($cur['account'])) return $cur['account'];
+    $token = soap_req('token', '');
+    if ($token !== '') {
+        $acc = soap_chat_account_by_token($token);
+        if ($acc) return $acc;
+    }
+    return null;
+}
+
 function soap_profile_update(string $email, array $in): array {
     $email = soap_normalize_email($email);
     if ($email === '') return ['ok'=>false,'error'=>'Неверный аккаунт'];

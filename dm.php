@@ -7,9 +7,8 @@ $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 $action = soap_req('action', 'inbox');
 function dm_out(array $d, int $s=200): void { global $cb; soap_api_out($d,$s,$cb); }
 function dm_me(): array {
-    $cur = soap_session_current();
-    if (!$cur) dm_out(['ok'=>false,'error'=>'Нужно войти в аккаунт','auth'=>false], 401);
-    $acc = $cur['account'];
+    $acc = soap_current_account();
+    if (!$acc) dm_out(['ok'=>false,'error'=>'Нужно войти в аккаунт','auth'=>false], 401);
     if (empty($acc['nick'])) dm_out(['ok'=>false,'error'=>'У аккаунта нет ника'], 400);
     return $acc;
 }
