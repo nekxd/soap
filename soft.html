@@ -78,10 +78,10 @@ a:hover {color: #F26D00;}
 
 <!-- Top Blue Header -->
 <div class="pg-header"><div class="pg-header-inner">
-  <a href="index.html" class="pg-logo"><img src="assets/img/softlogo.gif" alt="проги@soap" /></a>
-  <div class="pg-nav"><a href="index.html">Главная</a><a href="search.html">Поиск</a><a href="chat.html">Чат</a><a href="soft.html" class="active">Софт</a><a href="https://openvk.org/" target="_blank">OpenVK</a><a href="https://mrim.su/" target="_blank">Renaissance</a><a href="about.html">О компании</a><a href="help.html">Помощь</a></div>
+  <a href="index" class="pg-logo"><img src="assets/img/softlogo.gif" alt="проги@soap" /></a>
+  <div class="pg-nav"><a href="index">Главная</a><a href="search">Поиск</a><a href="chat">Чат</a><a href="soft" class="active">Софт</a><a href="https://openvk.org/" target="_blank">OpenVK</a><a href="https://mrim.su/" target="_blank">Renaissance</a><a href="about">О компании</a><a href="help">Помощь</a></div>
 </div></div>
-<div class="pg-crumbs"><div class="pg-crumbs-inner"><div class="pg-crumbs-right"><span id="hdrSearch"><input type="text" id="softQ" placeholder="Найти программу…" autocomplete="off" onkeydown="if(event.keyCode===13){event.preventDefault();doSoftSearch();}" /> <button type="button" onclick="doSoftSearch();">Найти</button></span></div><a href="index.html">Главная</a> &raquo; <span>Софт@soap</span></div></div>
+<div class="pg-crumbs"><div class="pg-crumbs-inner"><div class="pg-crumbs-right"><span id="hdrSearch"><input type="text" id="softQ" placeholder="Найти программу…" autocomplete="off" onkeydown="if(event.keyCode===13){event.preventDefault();doSoftSearch();}" /> <button type="button" onclick="doSoftSearch();">Найти</button></span></div><a href="index">Главная</a> &raquo; <span>Софт@soap</span></div></div>
 
 <div id="softTabs">
   <a href="#" id="tabOld" onclick="return switchStore('oldmarket');">OldMarket (Android)</a><a href="#" id="tabOdd" onclick="return switchStore('oddmarket');">OddMarket (Android)</a>
@@ -103,13 +103,13 @@ a:hover {color: #F26D00;}
 <!-- Footer -->
 <div class="pg-footer">
 <div class="pg-footer-nav">
-  <a href="index.html">Главная</a> &middot;
-  <a href="search.html">Поиск</a> &middot;
-  <a href="m.html">Мобильная версия</a> &middot;
-  <a href="chat.html">Чат</a> &middot;
-  <a href="about.html">О компании</a> &middot;
-  <a href="adv.html">Реклама</a> &middot;
-  <a href="help.html">Помощь</a> &middot;
+  <a href="index">Главная</a> &middot;
+  <a href="search">Поиск</a> &middot;
+  <a href="m">Мобильная версия</a> &middot;
+  <a href="chat">Чат</a> &middot;
+  <a href="about">О компании</a> &middot;
+  <a href="adv">Реклама</a> &middot;
+  <a href="help">Помощь</a> &middot;
   <a href="https://openvk.org/soap" target="_blank">Группа в ОВК</a> &middot;
   <a href="https://t.me/soap_fun" target="_blank">ТГ канал</a> &middot;
   <a href="https://github.com/nekxd/soap" target="_blank">GitHub</a>
@@ -219,7 +219,7 @@ function renderApps(data) {
   var results = (data && data.results) || [];
   var store = (data && data.store) || STORE;
 
-  var crumbs = '<a href="index.html">Главная</a> &raquo; <a href="soft.html">Софт</a> &raquo; ' + esc(storeTitle());
+  var crumbs = '<a href="index">Главная</a> &raquo; <a href="soft">Софт</a> &raquo; ' + esc(storeTitle());
   if (catName()) crumbs += ' &raquo; ' + esc(catName());
   document.getElementById('crumbs').innerHTML = crumbs;
 

@@ -13,6 +13,11 @@ foreach (($meta['notices'] ?? []) as $n) {
 $countdowns = [];
 foreach (($meta['countdowns'] ?? []) as $c) {
     if (!is_array($c)) continue;
-    $countdowns[] = ['id'=>(int)($c['id']??0),'title'=>(string)($c['title']??''),'date'=>(string)($c['date']??''),'ts'=>(int)($c['ts']??0)];
+    $item = ['id'=>(int)($c['id']??0),'title'=>(string)($c['title']??''),'date'=>(string)($c['date']??''),'ts'=>(int)($c['ts']??0)];
+    $pv = (string)($c['popup_video'] ?? '');
+    if ($pv !== '' && preg_match('#^assets/[a-zA-Z0-9._/\-]+\.(mp4|webm|ogg)$#', $pv)) $item['popup_video'] = $pv;
+    $pt = trim((string)($c['popup_title'] ?? ''));
+    if ($pt !== '') $item['popup_title'] = function_exists('mb_substr') ? mb_substr($pt, 0, 120) : substr($pt, 0, 120);
+    $countdowns[] = $item;
 }
 soap_api_out(['ok'=>true,'notices'=>$notices,'countdowns'=>$countdowns], 200, $cb);

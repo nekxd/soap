@@ -110,8 +110,9 @@ window.onerror = function (msg, url, line) {
 /* maintenance mode: admin.php sets the flag, account.php?action=me reports it; visitors are sent to offline.html, admins see a warning */
 (function () {
   var p = String(window.location.pathname || '');
-  p = p.substring(p.lastIndexOf('/') + 1) || 'index.html';
-  if (p === 'offline.html' || p === 'admin.html' || p === 'login.html') return;
+  p = p.substring(p.lastIndexOf('/') + 1) || 'index';
+  if (p.slice(-5) === '.html') p = p.slice(0, -5);
+  if (p === 'offline' || p === 'admin' || p === 'login') return;
   function get(url, cb) {
     var x;
     try { x = new XMLHttpRequest(); } catch (e) { return; }
@@ -130,12 +131,12 @@ window.onerror = function (msg, url, line) {
       if (res.auth && res.account && res.account.is_admin) {
         var bar = document.createElement('div');
         bar.className = 'soap-maint-bar';
-        bar.innerHTML = 'Включён тех. перерыв: посетители видят страницу «Опа!». <a href="admin.html#maintenance">Выключить</a>';
+        bar.innerHTML = 'Включён тех. перерыв: посетители видят страницу «Опа!». <a href="admin#maintenance">Выключить</a>';
         document.body.insertBefore(bar, document.body.firstChild);
         return;
       }
       var back = p + (window.location.search || '') + (window.location.hash || '');
-      window.location.replace('offline.html?back=' + encodeURIComponent(back));
+      window.location.replace('offline?back=' + encodeURIComponent(back));
     })();
   });
 })();
@@ -145,16 +146,16 @@ window.onerror = function (msg, url, line) {
   if (document.getElementById('soapTop')) return;
 
   var LINKS = [
-    ['index.html', 'soap'],
-    ['search.html', 'Поиск'],
-    ['chat.html', 'Чат'],
-    ['chat.html#dating', 'Знакомства'],
-    ['soft.html', 'Софт'],
+    ['index', 'soap'],
+    ['search', 'Поиск'],
+    ['chat', 'Чат'],
+    ['chat#dating', 'Знакомства'],
+    ['soft', 'Софт'],
     ['https://habr.com/ru/news/', 'Новости'],
     ['https://openvk.org/', 'OpenVK'],
     ['https://mrim.su/', 'Renaissance'],
-    ['help.html', 'Помощь'],
-    ['index.html#projects', 'Все проекты']
+    ['help', 'Помощь'],
+    ['index#projects', 'Все проекты']
   ];
 
   function esc(s) {
@@ -163,11 +164,12 @@ window.onerror = function (msg, url, line) {
   function curPage() {
     var p = String(window.location.pathname || '');
     p = p.substring(p.lastIndexOf('/') + 1);
-    return p === '' ? 'index.html' : p;
+    if (p.slice(-5) === '.html') p = p.slice(0, -5);
+    return p === '' ? 'index' : p;
   }
   function backParam() {
     var p = curPage();
-    if (p === 'login.html') return 'index.html';
+    if (p === 'login') return 'index';
     return p + (window.location.search || '') + (window.location.hash || '');
   }
 
@@ -180,7 +182,7 @@ window.onerror = function (msg, url, line) {
       var base = href.split('#')[0], h = href.indexOf('#') !== -1 ? href.substring(href.indexOf('#')) : '';
       if (h === '#projects') cur = false;
       else if (h !== '') cur = (base === page && h === hash);
-      else cur = (base === page && !(page === 'chat.html' && hash === '#dating'));
+      else cur = (base === page && !(page === 'chat' && hash === '#dating'));
     }
     var ext = href.indexOf('://') !== -1;
     html += '<a href="' + esc(href) + '"' + (cur ? ' class="st-cur"' : '') + (ext ? ' target="_blank"' : '') + '>' + esc(LINKS[i][1]) + '</a>';
@@ -211,12 +213,12 @@ window.onerror = function (msg, url, line) {
   function renderGuest() {
     var b = encodeURIComponent(backParam());
     document.getElementById('soapTopRight').innerHTML =
-      '<a href="login.html?back=' + b + '">Вход</a><span class="st-sep">&middot;</span>' +
-      '<a href="login.html?tab=reg&amp;back=' + b + '">Регистрация</a>';
+      '<a href="login?back=' + b + '">Вход</a><span class="st-sep">&middot;</span>' +
+      '<a href="login?tab=reg&amp;back=' + b + '">Регистрация</a>';
   }
   function renderUser(acc) {
     document.getElementById('soapTopRight').innerHTML =
-      '<a class="st-user" href="profile.html" title="Мой профиль" style="color:#fff;text-decoration:underline;">' + esc(acc.email) + '</a><a href="#" id="soapTopLogout">выход</a>';
+      '<a class="st-user" href="profile" title="Мой профиль" style="color:#fff;text-decoration:underline;">' + esc(acc.email) + '</a><a href="#" id="soapTopLogout">выход</a>';
     document.getElementById('soapTopLogout').onclick = function () {
       xhr('POST', 'account.php', 'action=logout', function () {
         try {
@@ -278,12 +280,57 @@ window.onerror = function (msg, url, line) {
       for (var j=0;j<cds.length;j++){
         var c=cds[j]||{};
         html += '<span style="display:inline-block;margin:2px 14px 2px 0;white-space:nowrap;">' +
-          '<b>'+esc(c.title||'Отсчёт')+':</b> <span class="soap-cd" data-ts="'+esc(c.ts||0)+'" data-date="'+esc(c.date||'')+'"></span></span>';
+          '<b>'+esc(c.title||'Отсчёт')+':</b> <span class="soap-cd" data-ts="'+esc(c.ts||0)+'" data-date="'+esc(c.date||'')+'" data-video="'+esc(c.popup_video||'')+'" data-ptitle="'+esc(c.popup_title||'')+'"></span></span>';
       }
       html += '</div>';
     }
     wrap.innerHTML = html;
     body.insertBefore(wrap, body.firstChild);
+
+    function showPopupVideo(videoUrl, title) {
+      if (!videoUrl) return;
+      var key = 'soap_popup_shown_' + videoUrl;
+      try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch(e) {}
+      var old = document.getElementById('soap-ny-popup');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var bg = document.createElement('div');
+      bg.id = 'soap-ny-popup';
+      bg.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.72);z-index:10050;padding:20px;overflow:auto;';
+      var box = document.createElement('div');
+      box.style.cssText = 'max-width:760px;margin:4% auto;background:#fff;border:1px solid #9bb8d3;box-shadow:0 4px 24px rgba(0,0,0,0.35);font:13px Arial,Tahoma,sans-serif;';
+      var head = document.createElement('div');
+      head.style.cssText = 'padding:10px 12px;background:linear-gradient(#2f79c6,#1a5ea8);color:#fff;font-weight:bold;position:relative;';
+      head.appendChild(document.createTextNode(title || 'С Новым годом!'));
+      var close = document.createElement('a');
+      close.href = '#';
+      close.innerHTML = '&times;';
+      close.style.cssText = 'position:absolute;right:10px;top:7px;color:#fff;text-decoration:none;font-size:22px;line-height:1;';
+      close.onclick = function(){ try{ var v=box.getElementsByTagName('video')[0]; if(v&&v.pause) v.pause(); }catch(e){} if(bg.parentNode) bg.parentNode.removeChild(bg); return false; };
+      head.appendChild(close);
+      var inner = document.createElement('div');
+      inner.style.cssText = 'padding:12px;background:#f7fbff;text-align:center;';
+      var msg = document.createElement('div');
+      msg.style.cssText = 'margin-bottom:10px;color:#00468c;font-size:16px;font-weight:bold;';
+      msg.appendChild(document.createTextNode('С Новым 2027 годом!'));
+      inner.appendChild(msg);
+      var video = document.createElement('video');
+      video.src = videoUrl;
+      video.controls = true;
+      video.autoplay = true;
+      video.style.cssText = 'width:100%;max-height:70vh;background:#000;';
+      inner.appendChild(video);
+      var hint = document.createElement('div');
+      hint.style.cssText = 'margin-top:8px;font-size:11px;color:#666;';
+      hint.appendChild(document.createTextNode('Если видео не запустилось автоматически, нажмите кнопку воспроизведения.'));
+      inner.appendChild(hint);
+      box.appendChild(head);
+      box.appendChild(inner);
+      bg.appendChild(box);
+      bg.onclick = function(ev){ ev = ev || window.event; var t = ev.target || ev.srcElement; if (t === bg) { try{ video.pause(); }catch(e){} if(bg.parentNode) bg.parentNode.removeChild(bg); } };
+      (document.body || document.documentElement).appendChild(bg);
+      try { var p = video.play(); if (p && p.catch) p.catch(function(){}); } catch(e) {}
+    }
+
     function tick(){
       var els = wrap.getElementsByTagName('span');
       for (var k=0;k<els.length;k++){
@@ -299,6 +346,10 @@ window.onerror = function (msg, url, line) {
         e.innerHTML = esc(fmtLeft(left));
         e.style.color = left <= 0 ? '#888' : '#c00';
         e.style.fontWeight = 'bold';
+        var video = e.getAttribute('data-video') || '';
+        if (video && left <= 0 && left > -30*60*1000) {
+          showPopupVideo(video, e.getAttribute('data-ptitle') || 'С Новым годом!');
+        }
       }
     }
     tick();
@@ -318,4 +369,17 @@ window.onerror = function (msg, url, line) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
   else load();
+})();
+
+
+/* load year 2026 recap */
+(function(){
+  if (window.__soapYear2026Loaded) return; window.__soapYear2026Loaded = true;
+  try {
+    var s = document.createElement('script');
+    s.type = 'text/javascript';
+    s.src = 'assets/js/soap_year2026.js?v=20270101';
+    s.async = true;
+    (document.body || document.getElementsByTagName('head')[0] || document.documentElement).appendChild(s);
+  } catch(e) {}
 })();

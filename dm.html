@@ -38,10 +38,10 @@ a{color:#1b5ea8;}
 <body>
 <script type="text/javascript" src="assets/js/topbar.js"></script>
 <div class="pg-header"><div class="pg-header-inner">
-  <a href="index.html" class="pg-logo"><img src="assets/img/logo.gif" alt="@ soap" /></a>
-  <div class="pg-nav"><a href="index.html">Главная</a><a href="chat.html">Чат</a><a href="dm.html" class="active">Личные сообщения</a><a href="profile.html">Мой профиль</a><a href="about.html">О компании</a></div>
+  <a href="index" class="pg-logo"><img src="assets/img/logo.gif" alt="@ soap" /></a>
+  <div class="pg-nav"><a href="index">Главная</a><a href="chat">Чат</a><a href="dm" class="active">Личные сообщения</a><a href="profile">Мой профиль</a><a href="about">О компании</a></div>
 </div></div>
-<div class="pg-crumbs"><div class="pg-crumbs-inner"><a href="index.html">Главная</a> &raquo; <span>Личные сообщения</span></div></div>
+<div class="pg-crumbs"><div class="pg-crumbs-inner"><a href="index">Главная</a> &raquo; <span>Личные сообщения</span></div></div>
 
 <div class="wrap">
   <div id="status" class="hint">Загрузка…</div>
@@ -90,7 +90,7 @@ function loadInbox(){
   api('dm.php?action=inbox', null, function(err,d,status){
     if(err||!d){ $('status').innerHTML='<span class="err">Ошибка.</span>'; return; }
     if(!d.ok){
-      if(status===401||d.auth===false) $('status').innerHTML='Нужно <a href="login.html">войти</a> в аккаунт, чтобы пользоваться личными сообщениями.';
+      if(status===401||d.auth===false) $('status').innerHTML='Нужно <a href="login">войти</a> в аккаунт, чтобы пользоваться личными сообщениями.';
       else $('status').innerHTML='<span class="err">'+esc(d.error||'Ошибка')+'</span>';
       return;
     }
@@ -116,7 +116,7 @@ function openDlg(local){
   LAST = 0;
   $('msgs').innerHTML = '<div class="hint">Загрузка...</div>';
   $('threadTitle').innerHTML = 'Диалог';
-  history.replaceState(null,'','dm.html?with='+encodeURIComponent(WITH));
+  history.replaceState(null,'','dm?with='+encodeURIComponent(WITH));
   loadThread(true);
 }
 
@@ -124,7 +124,7 @@ function loadThread(full){
   if(!WITH) return;
   api('dm.php?action=thread&with='+encodeURIComponent(WITH)+'&since='+(full?0:LAST), null, function(err,d,status){
     if(err||!d||!d.ok){
-      if(d && (status===401||d.auth===false)) $('status').innerHTML='Нужно <a href="login.html">войти</a>.';
+      if(d && (status===401||d.auth===false)) $('status').innerHTML='Нужно <a href="login">войти</a>.';
       else $('threadHead').innerHTML='<span class="err">'+esc((d&&d.error)||err||'Ошибка')+'</span>';
       return;
     }
@@ -132,7 +132,7 @@ function loadThread(full){
     ME_LOCAL = (d.me && d.me.local) || ME_LOCAL;
     $('threadTitle').innerHTML = 'Диалог с ' + esc(w.nick||w.local||'');
     $('threadHead').innerHTML = '<img class="ava" src="'+esc(w.avatar_url||('avatar.php?u='+encodeURIComponent(w.local||'_')))+'" onerror="this.onerror=null;this.src=\'avatar.php?u=_\';" alt="" />' +
-      '<b><a href="profile.html?u='+encodeURIComponent(w.local||'')+'">'+esc(w.nick||w.local||'')+'</a></b>' +
+      '<b><a href="profile?u='+encodeURIComponent(w.local||'')+'">'+esc(w.nick||w.local||'')+'</a></b>' +
       (w.birthday_today ? ' <span style="color:#8a5200;font-weight:bold;">🎂 день рождения!</span>' : '') +
       '<div class="hint">'+esc(trim((w.first_name||'')+' '+(w.last_name||'')))+'</div><div style="clear:both"></div>';
     var msgs=d.messages||[];

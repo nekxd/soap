@@ -112,10 +112,10 @@ a:hover {color: #F26D00;}
 
 <!-- Top Blue Header -->
 <div class="pg-header"><div class="pg-header-inner">
-  <a href="index.html" class="pg-logo"><img src="assets/img/chatlogo.gif" alt="чат@soap" /></a>
-  <div class="pg-nav"><a href="index.html">Главная</a><a href="search.html">Поиск</a><a href="chat.html" class="active">Чат</a><a href="soft.html">Софт</a><a href="https://openvk.org/" target="_blank">OpenVK</a><a href="https://mrim.su/" target="_blank">Renaissance</a><a href="dm.html">Личные сообщения</a><a href="profile.html">Профиль</a><a href="about.html">О компании</a><a href="help.html">Помощь</a></div>
+  <a href="index" class="pg-logo"><img src="assets/img/chatlogo.gif" alt="чат@soap" /></a>
+  <div class="pg-nav"><a href="index">Главная</a><a href="search">Поиск</a><a href="chat" class="active">Чат</a><a href="soft">Софт</a><a href="https://openvk.org/" target="_blank">OpenVK</a><a href="https://mrim.su/" target="_blank">Renaissance</a><a href="dm">Личные сообщения</a><a href="profile">Профиль</a><a href="about">О компании</a><a href="help">Помощь</a></div>
 </div></div>
-<div class="pg-crumbs"><div class="pg-crumbs-inner"><div class="pg-crumbs-right">ретро-чат: общий, знакомства, флудилка, технологии</div><a href="index.html">Главная</a> &raquo; <span>Чат@soap</span></div></div>
+<div class="pg-crumbs"><div class="pg-crumbs-inner"><div class="pg-crumbs-right">ретро-чат: общий, знакомства, флудилка, технологии</div><a href="index">Главная</a> &raquo; <span>Чат@soap</span></div></div>
 
 <div id="wrap">
 <div id="layout">
@@ -174,13 +174,13 @@ a:hover {color: #F26D00;}
 <!-- Footer -->
 <div class="pg-footer">
 <div class="pg-footer-nav">
-  <a href="index.html">Главная</a> &middot;
-  <a href="search.html">Поиск</a> &middot;
-  <a href="m.html">Мобильная версия</a> &middot;
-  <a href="chat.html">Чат</a> &middot;
-  <a href="about.html">О компании</a> &middot;
-  <a href="adv.html">Реклама</a> &middot;
-  <a href="help.html">Помощь</a> &middot;
+  <a href="index">Главная</a> &middot;
+  <a href="search">Поиск</a> &middot;
+  <a href="m">Мобильная версия</a> &middot;
+  <a href="chat">Чат</a> &middot;
+  <a href="about">О компании</a> &middot;
+  <a href="adv">Реклама</a> &middot;
+  <a href="help">Помощь</a> &middot;
   <a href="https://openvk.org/soap" target="_blank">Группа в ОВК</a> &middot;
   <a href="https://t.me/soap_fun" target="_blank">ТГ канал</a> &middot;
   <a href="https://github.com/nekxd/soap" target="_blank">GitHub</a>
@@ -446,7 +446,7 @@ function appendMessage(m) {
   div.setAttribute('data-id', id);
   var adminBtn = CAN_ADMIN ? ' <a href="#" class="delMsg" title="Удалить сообщение" onclick="return adminDeleteMsg(' + Number(m.id) + ');">&times;</a>' : '';
   div.innerHTML = '<span class="tm">[' + esc(m.time || '') + ']</span> ' +
-    '<a class="nk" style="color:' + colorFor(m.nick) + '; text-decoration:none;" href="profile.html?nick=' + encodeURIComponent(m.nick || '') + '" onclick="return nickClick(event, \'' + esc(m.nick).replace(/'/g, '\\\'') + '\')" title="Открыть профиль">' + esc(m.nick) + '</a>: ' +
+    '<a class="nk" style="color:' + colorFor(m.nick) + '; text-decoration:none;" href="profile?nick=' + encodeURIComponent(m.nick || '') + '" onclick="return nickClick(event, \'' + esc(m.nick).replace(/'/g, '\\\'') + '\')" title="Открыть профиль">' + esc(m.nick) + '</a>: ' +
     '<span class="tx">' + formatText(m.text) + '</span>' + adminBtn;
   log.appendChild(div);
   if (stick) scrollBottom(true);
@@ -514,7 +514,7 @@ function renderUsers(users, online) {
   var html = '';
   for (var i = 0; i < users.length; i++) {
     var u = users[i];
-    html += '<li><span class="dot"></span><a class="un" style="color:' + colorFor(u) + '; font-weight:' + (u === NICK ? 'bold' : 'normal') + '; text-decoration:none;" href="profile.html?nick=' + encodeURIComponent(u) + '" onclick="return nickClick(event, \'' + esc(u).replace(/'/g, '\\\'') + '\')" title="Открыть профиль">' + esc(u) + '</a> <a href="#" onclick="mention(\'' + esc(u).replace(/'/g, '\\\'') + '\'); return false;" title="Обратиться" style="color:#888;text-decoration:none;font-size:10px;">@</a></li>';
+    html += '<li><span class="dot"></span><a class="un" style="color:' + colorFor(u) + '; font-weight:' + (u === NICK ? 'bold' : 'normal') + '; text-decoration:none;" href="profile?nick=' + encodeURIComponent(u) + '" onclick="return nickClick(event, \'' + esc(u).replace(/'/g, '\\\'') + '\')" title="Открыть профиль">' + esc(u) + '</a> <a href="#" onclick="mention(\'' + esc(u).replace(/'/g, '\\\'') + '\'); return false;" title="Обратиться" style="color:#888;text-decoration:none;font-size:10px;">@</a></li>';
   }
   list.innerHTML = html;
 }

@@ -187,7 +187,8 @@ try {
         $local = soap_local_part((string)$targetAcc['email']);
         $fp = soap_lock('posts_' . preg_replace('/[^a-z0-9._-]/','',$local) . '.lock');
         $items = p_posts_read($local);
-        $id = (int)(time() . rand(10,99));
+        $maxId = 0; foreach ($items as $it) { $iid = (int)($it['id'] ?? 0); if ($iid > $maxId) $maxId = $iid; }
+        $id = $maxId + 1;
         $post = ['id'=>$id,'t'=>time(),'text'=>$text,'author'=>$meLocal,'author_nick'=>(string)($cur['account']['nick'] ?? $meLocal),'likes'=>[],'comments'=>[],'pinned'=>false];
         $items[] = $post;
         if (count($items) > 200) $items = array_slice($items, -200);
@@ -278,7 +279,8 @@ try {
             if ((int)$it['id'] !== $postId) continue;
             $found=true;
             $comments = isset($it['comments']) && is_array($it['comments']) ? $it['comments'] : [];
-            $cid = (int)(time().rand(10,99));
+            $cid = 0; foreach ($comments as $c) { $ci = (int)($c['id'] ?? 0); if ($ci > $cid) $cid = $ci; }
+            $cid += 1;
             $comment = ['id'=>$cid,'t'=>time(),'text'=>$text,'author'=>$meLocal,'author_nick'=>(string)($cur['account']['nick'] ?? $meLocal)];
             $comments[] = $comment;
             if (count($comments) > 100) $comments = array_slice($comments, -100);

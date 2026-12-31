@@ -15,10 +15,10 @@
 
 <!-- Top Blue Header -->
 <div class="pg-header"><div class="pg-header-inner">
-  <a href="index.html" class="pg-logo"><img src="assets/img/logo.gif" alt="@ soap" /></a>
-  <div class="pg-nav"><a href="index.html">Главная</a><a href="search.html">Поиск</a><a href="chat.html">Чат</a><a href="soft.html">Софт</a><a href="https://openvk.org/" target="_blank">OpenVK</a><a href="https://mrim.su/" target="_blank">Renaissance</a><a href="about.html">О компании</a><a href="help.html">Помощь</a></div>
+  <a href="index" class="pg-logo"><img src="assets/img/logo.gif" alt="@ soap" /></a>
+  <div class="pg-nav"><a href="index">Главная</a><a href="search">Поиск</a><a href="chat">Чат</a><a href="soft">Софт</a><a href="https://openvk.org/" target="_blank">OpenVK</a><a href="https://mrim.su/" target="_blank">Renaissance</a><a href="about">О компании</a><a href="help">Помощь</a></div>
 </div></div>
-<div class="pg-crumbs"><div class="pg-crumbs-inner"><a href="index.html">Главная</a> &raquo; <span>Админ-панель</span></div></div>
+<div class="pg-crumbs"><div class="pg-crumbs-inner"><a href="index">Главная</a> &raquo; <span>Админ-панель</span></div></div>
 
 <div id="wrap">
 
@@ -34,7 +34,7 @@
           <input type="text" id="admEmail" maxlength="60" autocomplete="username" />
           <label for="admPass">Пароль</label>
           <input type="password" id="admPass" maxlength="72" autocomplete="current-password" />
-          <div class="row"><button type="submit" class="btn" id="admLoginBtn">Войти</button> <a href="index.html" style="font-size:12px; margin-left:8px;">На главную</a></div>
+          <div class="row"><button type="submit" class="btn" id="admLoginBtn">Войти</button> <a href="index" style="font-size:12px; margin-left:8px;">На главную</a></div>
           <div class="err" id="admLoginErr"></div>
         </form>
       </div>
@@ -240,7 +240,7 @@ function loadMaintenance() {
         + '<p>При включении все страницы сайта будут открывать страницу «Опа! soap временно находится в офлайне» со ссылками на Telegram и OpenVK. Админка и страница входа остаются доступны.</p>'
         + '<p><button type="button" class="btn" onclick="setMaintenance(1);">Включить тех. перерыв</button></p>';
     }
-    html += '<p><a href="offline.html?preview=1" target="_blank">Посмотреть страницу перерыва</a></p></div></div>';
+    html += '<p><a href="offline?preview=1" target="_blank">Посмотреть страницу перерыва</a></p></div></div>';
     $('adminContent').innerHTML = html;
   });
 }
@@ -554,13 +554,13 @@ else window.onload = initAdmin;
 </html><!-- Footer -->
 <div class="pg-footer">
 <div class="pg-footer-nav">
-  <a href="index.html">Главная</a> &middot;
-  <a href="search.html">Поиск</a> &middot;
-  <a href="m.html">Мобильная версия</a> &middot;
-  <a href="chat.html">Чат</a> &middot;
-  <a href="about.html">О компании</a> &middot;
-  <a href="adv.html">Реклама</a> &middot;
-  <a href="help.html">Помощь</a> &middot;
+  <a href="index">Главная</a> &middot;
+  <a href="search">Поиск</a> &middot;
+  <a href="m">Мобильная версия</a> &middot;
+  <a href="chat">Чат</a> &middot;
+  <a href="about">О компании</a> &middot;
+  <a href="adv">Реклама</a> &middot;
+  <a href="help">Помощь</a> &middot;
   <a href="https://openvk.org/soap" target="_blank">Группа в ОВК</a> &middot;
   <a href="https://t.me/soap_fun" target="_blank">ТГ канал</a> &middot;
   <a href="https://github.com/nekxd/soap" target="_blank">GitHub</a>

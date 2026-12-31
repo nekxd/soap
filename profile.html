@@ -47,18 +47,25 @@
 .btn.gray{background:#f3f3f3;border-color:#bbb;color:#444;}
 .clear{clear:both;}
 .smiles{margin:6px 0;}
-.smiles span{cursor:pointer;display:inline-block;padding:2px 4px;font-size:16px;border:1px solid transparent;}
-.smiles span:hover{border-color:#c9d8e8;background:#f4f8fc;}
+.em{height:20px;width:auto;max-width:36px;vertical-align:middle;margin:0 1px;}
+.smiles-tabs{font-size:11px;color:#666;margin-bottom:4px;line-height:1.5;}
+.smiles-tabs a{margin-right:8px;cursor:pointer;color:#1b5ea8;text-decoration:none;}
+.smiles-tabs a.on{font-weight:bold;color:#333;text-decoration:underline;}
+.smiles-grid{max-height:82px;overflow-x:hidden;overflow-y:auto;line-height:1;padding-right:4px;background:#eef3f9;border:1px solid #d5e3f2;padding:4px;}
+.smiles-grid img{height:20px;width:auto;max-width:36px;max-height:24px;border:1px solid transparent;vertical-align:middle;cursor:pointer;margin:2px 4px 2px 0;background:#fff;padding:1px;}
+.smiles-grid img:hover{border-color:#7f9db9;background:#fff;}
+.smiles{margin:6px 0;}
+.act-ico{width:14px;height:14px;vertical-align:-2px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:1.6;}
 @media(max-width:600px){.prof-ava{float:none;display:block;margin:0 0 10px 0;}.field input[type=text],.field input[type=date]{width:95%;}}
 </style>
 </head>
 <body>
 <script type="text/javascript" src="assets/js/topbar.js"></script>
 <div class="pg-header"><div class="pg-header-inner">
-  <a href="index.html" class="pg-logo"><img src="assets/img/logo.gif" alt="@ soap" /></a>
-  <div class="pg-nav"><a href="index.html">Главная</a><a href="search.html">Поиск</a><a href="chat.html">Чат</a><a href="dm.html">Личные сообщения</a><a href="profile.html" class="active">Мой профиль</a><a href="about.html">О компании</a></div>
+  <a href="index" class="pg-logo"><img src="assets/img/logo.gif" alt="@ soap" /></a>
+  <div class="pg-nav"><a href="index">Главная</a><a href="search">Поиск</a><a href="chat">Чат</a><a href="dm">Личные сообщения</a><a href="profile" class="active">Мой профиль</a><a href="about">О компании</a></div>
 </div></div>
-<div class="pg-crumbs"><div class="pg-crumbs-inner"><a href="index.html">Главная</a> &raquo; <span id="crumbName">Профиль</span></div></div>
+<div class="pg-crumbs"><div class="pg-crumbs-inner"><a href="index">Главная</a> &raquo; <span id="crumbName">Профиль</span></div></div>
 
 <div class="prof-wrap">
   <div id="status" class="hint">Загрузка…</div>
@@ -67,7 +74,7 @@
     <img id="pAva" class="prof-ava" src="avatar.php?u=_" alt="avatar" />
     <div class="prof-name" id="pName"></div>
     <div class="prof-nick" id="pNick"></div>
-    <div id="pBday" class="prof-bday" style="display:none;">🎂 У пользователя сегодня день рождения!</div>
+    <div id="pBday" class="prof-bday" style="display:none;"><svg class="act-ico" viewBox="0 0 24 24" style="vertical-align:-2px;stroke:#8a5200;"><path d="M12 2v3M8 7h8l2 4v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8l2-4z"/><path d="M6 11h12"/></svg> У пользователя сегодня день рождения!</div>
     <div class="prof-meta" id="pMeta"></div>
     <div class="prof-stats" id="pStats"></div>
     <div class="prof-actions" id="pActions"></div>
@@ -106,6 +113,7 @@
   </div>
 </div>
 
+<script type="text/javascript" src="assets/js/soap_smiles.js"></script>
 <script type="text/javascript">
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -134,19 +142,10 @@ function api(url, body, cb){
   if(body){ x.setRequestHeader('Content-Type','application/x-www-form-urlencoded'); x.send(body); } else x.send(null);
 }
 var ME=null, PROFILE=null, IS_ME=false, ME_LOCAL='', FRIEND_STATUS='none', IS_FOLLOWING=false, CAN_POST=false;
-var SMILES = ['😀','😁','😂','🤣','😊','😍','😎','😡','😢','👍','👎','🔥','❤️','🎉','🤔','😴','👏','🙏','💯','😱'];
-
 function renderSmiles(targetId, boxId){
-  var box=$(boxId); if(!box) return;
-  var html='';
-  for (var i=0;i<SMILES.length;i++) html += '<span onclick="insertSmile(\''+targetId+'\',\''+SMILES[i]+'\')">'+SMILES[i]+'</span>';
-  box.innerHTML = html;
+  if (window.soapBuildSmilePicker) window.soapBuildSmilePicker(document.getElementById(boxId), targetId);
 }
-function insertSmile(targetId, s){
-  var t=$(targetId); if(!t) return;
-  t.value = (t.value||'') + s;
-  try{ t.focus(); }catch(e){}
-}
+function insertSmile(targetId, s){ if(window.soapInsertSmileCode) window.soapInsertSmileCode(targetId, s); }
 
 function render(profile, posts, isMe, friendStatus, isFollowing, canPost, counts){
   PROFILE=profile; IS_ME=!!isMe; FRIEND_STATUS=friendStatus||'none'; IS_FOLLOWING=!!isFollowing; CAN_POST=!!canPost;
@@ -172,15 +171,15 @@ function render(profile, posts, isMe, friendStatus, isFollowing, canPost, counts
 
   var actions = '';
   if (!isMe) {
-    actions += '<a class="btn" href="dm.html?with=' + encodeURIComponent(profile.local||'') + '">Написать в ЛС</a> ';
+    actions += '<a class="btn" href="dm?with=' + encodeURIComponent(profile.local||'') + '">Написать в ЛС</a> ';
     actions += friendBtnHtml();
     actions += followBtnHtml();
     actions += '<a class="btn gray" href="#postBox" onclick="try{document.getElementById(\'postText\').focus();}catch(e){}">Написать на странице</a>';
   }
   if (isMe) {
     actions += '<a class="btn" href="#editBox" onclick="document.getElementById(\'editBox\').scrollIntoView();return false;">Редактировать профиль</a> ';
-    actions += '<a class="btn gray" href="dm.html">Мои сообщения</a> ';
-    actions += '<a class="btn gray" href="login.html" onclick="logout();return false;">Выйти</a>';
+    actions += '<a class="btn gray" href="dm">Мои сообщения</a> ';
+    actions += '<a class="btn gray" href="login" onclick="logout();return false;">Выйти</a>';
   }
   $('pActions').innerHTML = actions;
 
@@ -219,36 +218,45 @@ function renderPosts(posts){
     var author = p.author_nick || p.author || '';
     var authorLocal = p.author || '';
     var canDel = !!p.can_delete;
-    var authorHtml = (author && PROFILE && authorLocal !== PROFILE.local) ? ('<a href="profile.html?u='+encodeURIComponent(authorLocal)+'">'+esc(author)+'</a> · ') : '';
-    var likeLabel = (p.liked_by_me ? '♥ Нравится' : '♡ Нравится');
-    var pinLabel = p.pinned ? 'Открепить' : 'Закрепить';
+    var authorHtml = (author && PROFILE && authorLocal !== PROFILE.local) ? ('<a href="profile?u='+encodeURIComponent(authorLocal)+'">'+esc(author)+'</a> · ') : '';
+    var ICO_HEART = '<svg class="act-ico" viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.33-8.2C.8 9.7 2.3 5 6.4 5c2.1 0 3.6 1.1 4.6 2.6C12 6.1 13.5 5 15.6 5c4.1 0 5.6 4.7 3.73 7.8C19 16.65 12 21 12 21z" '+(p.liked_by_me?'fill="currentColor"':'')+'/></svg>';
+    var ICO_COMMENT = '<svg class="act-ico" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>';
+    var ICO_PIN = '<svg class="act-ico" viewBox="0 0 24 24"><path d="M15 4l5 5-3 1-4 4 2 2-1 1-4-4-4 4-1-1 4-4-4-4 1-1 2 2 4-4 1-3z"/></svg>';
+    var likeLabel = ICO_HEART + (p.liked_by_me ? 'Нравится' : 'Нравится');
+    var pinLabel = ICO_PIN + (p.pinned ? 'Открепить' : 'Закрепить');
     html += '<div class="post'+(p.pinned?' pinned':'')+'" id="post-'+Number(p.id||0)+'">';
-    if (p.pinned) html += '<div class="pin-badge">📌 Закреплено</div>';
+    if (p.pinned) html += '<div class="pin-badge"><svg class="act-ico" viewBox="0 0 24 24" style="vertical-align:-2px;"><path d="M15 4l5 5-3 1-4 4 2 2-1 1-4-4-4 4-1-1 4-4-4-4 1-1 2 2 4-4 1-3z"/></svg> Закреплено</div>';
     html += (canDel ? '<a class="del" href="#" style="float:right;font-size:11px;" onclick="delPost('+Number(p.id||0)+');return false;">удалить</a>' : '');
     html += '<div class="t">'+authorHtml+esc(fmtDate(p.t||0))+'</div>';
-    html += '<div class="txt">'+esc(p.text||'')+'</div>';
+    html += '<div class="txt">'+((window.soapFormatText)?soapFormatText(p.text||''):esc(p.text||''))+'</div>';
     html += '<div class="acts">';
     html += '<a href="#" onclick="likePost('+Number(p.id||0)+');return false;">'+likeLabel+' ('+Number(p.likes_count||0)+')</a>';
-    html += '<a href="#" onclick="toggleComments('+Number(p.id||0)+');return false;">Комментарии ('+((p.comments||[]).length)+')</a>';
+    html += '<a href="#" onclick="toggleComments('+Number(p.id||0)+');return false;">'+ICO_COMMENT+'Комментарии ('+((p.comments||[]).length)+')</a>';
     if (IS_ME && PROFILE && ME_LOCAL === PROFILE.local) html += '<a href="#" onclick="pinPost('+Number(p.id||0)+','+(p.pinned?'false':'true')+');return false;">'+pinLabel+'</a>';
     html += '</div>';
     html += renderCommentsBlock(PROFILE ? PROFILE.local : '', p);
     html += '</div>';
   }
   $('postsList').innerHTML = html;
+  // init smile pickers for visible comment blocks
+  for (var j=0;j<posts.length;j++) {
+    var pid = Number(posts[j].id||0);
+    var box = $('comment-smiles-'+pid);
+    if (box && window.soapBuildSmilePicker) window.soapBuildSmilePicker(box, 'comment-text-'+pid);
+  }
 }
 
 function renderCommentsBlock(ownerLocal, post){
   var comments = post.comments || [];
-  var html = '<div class="comments" id="comments-'+Number(post.id||0)+'" style="display:none;">';
+  var html = '<div class="comments" id="comments-'+Number(post.id||0)+'" style="display:block;">';
   if (!comments.length) html += '<div class="hint">Комментариев пока нет.</div>';
   for (var i=0;i<comments.length;i++){
     var c=comments[i];
     var canDel = (ME_LOCAL && (ME_LOCAL === ownerLocal || ME_LOCAL === c.author));
     html += '<div class="comment">' +
       (canDel ? '<a href="#" style="float:right;font-size:11px;" onclick="delComment('+Number(post.id||0)+','+Number(c.id||0)+');return false;">удалить</a>' : '') +
-      '<div class="ct"><a href="profile.html?u='+encodeURIComponent(c.author||'')+'">'+esc(c.author_nick||c.author||'')+'</a> · '+esc(fmtDate(c.t||0))+'</div>' +
-      '<div class="cx">'+esc(c.text||'')+'</div></div>';
+      '<div class="ct"><a href="profile?u='+encodeURIComponent(c.author||'')+'">'+esc(c.author_nick||c.author||'')+'</a> · '+esc(fmtDate(c.t||0))+'</div>' +
+      '<div class="cx">'+((window.soapFormatText)?soapFormatText(c.text||''):esc(c.text||''))+'</div></div>';
   }
   html += '<div style="margin-top:8px;">' +
     '<textarea id="comment-text-'+Number(post.id||0)+'" style="width:98%;max-width:520px;height:50px;padding:5px;border:1px solid #9bb8d3;font:12px Arial;" placeholder="Комментарий..."></textarea>' +
@@ -276,7 +284,7 @@ function load(){
     if (err || !d) { $('status').innerHTML = '<span class="err">Ошибка загрузки.</span>'; return; }
     if (!d.ok) {
       if (status === 401 || d.auth === false) {
-        $('status').innerHTML = 'Нужно <a href="login.html">войти</a>, чтобы открыть свой профиль. Или открой профиль по ссылке: profile.html?u=login';
+        $('status').innerHTML = 'Нужно <a href="login">войти</a>, чтобы открыть свой профиль. Или открой профиль по ссылке: profile?u=login';
       } else {
         $('status').innerHTML = '<span class="err">'+esc(d.error||'Ошибка')+'</span>';
       }
@@ -354,7 +362,7 @@ function toggleFollow(){
 function logout(){
   document.cookie = 'soap_sid=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
   try{ localStorage.removeItem('chat_token'); localStorage.removeItem('chat_email'); localStorage.removeItem('chat_nick'); localStorage.removeItem('soap_chat_token'); localStorage.removeItem('soap_chat_email'); localStorage.removeItem('soap_chat_authnick'); }catch(e){}
-  location.href='login.html';
+  location.href='login';
 }
 
 function handleAvatar(file){
