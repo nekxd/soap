@@ -142,6 +142,7 @@ url.rewrite-if-not-file = (
 
 - `search.php` по умолчанию обращается к апстриму и SearXNG; адреса задаются переменными окружения `UPSTREAM_URLS` (например, `http://127.0.0.1:8090`) и `SEARXNG_URLS` (например, `http://127.0.0.1:8899`).
 - Автономный бэкенд поиска: `node search_backend.js 8090`.
+- SearXNG на телефоне: резолвер роутера не отвечает через c-ares в `curl_cffi`, поэтому задаётся `SEARXNG_DNS_SERVERS=1.1.1.1,8.8.8.8` (systemd drop-in `soap-searxng.service.d/dns.conf` + передача `CurlOpt.DNS_SERVERS` в `src/searx/network/client.py`). Без этого все движки SearXNG падают по таймауту и поиск возвращает 0 результатов.
 - `soft.py` должен запускаться как CGI и быть доступен по путям `/api/soft*` (см. пример конфигурации lighttpd выше).
 
 ---

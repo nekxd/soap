@@ -158,10 +158,10 @@ function upstreamSearch(string $base, string $q, int $page): array {
 function search(string $q, int $page): array {
     global $SEARXNG_URLS, $UPSTREAM_URLS;
     if ($q === '') return ['results' => [], 'source' => 'none'];
-    // 0. свой SearXNG (на телефоне). Yahoo стабильно работает и не банит;
-    // mwmbl/seznam — резерв, если Yahoo ничего не вернул.
+    // 0. свой SearXNG (на телефоне). Yahoo даёт лучшие по качеству для RU запросов;
+    // Google/Yandex/Bing/Mwmbl/Seznam — резерв, если Yahoo ничего не вернул.
     foreach ($SEARXNG_URLS as $base) {
-        foreach (['yahoo', 'mwmbl', 'seznam'] as $engine) {
+        foreach (['yahoo', 'google', 'yandex', 'bing', 'mwmbl', 'seznam'] as $engine) {
             try {
                 $res = searxSearch($base, $q, $page, $engine);
                 $res = cleanResults($res);
