@@ -16,7 +16,7 @@ if (strtoupper($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
 }
 
 // ---------- config ----------
-$UPSTREAM_URLS = array_filter(array_map('trim', explode(',', getenv('UPSTREAM_URLS') ?: 'http://192.168.0.136:8090')));
+$UPSTREAM_URLS = array_filter(array_map('trim', explode(',', getenv('UPSTREAM_URLS') ?: 'http://127.0.0.1:8090')));
 $SEARXNG_URLS  = array_filter(array_map('trim', explode(',', getenv('SEARXNG_URLS') ?: 'http://127.0.0.1:8899')));
 foreach ($UPSTREAM_URLS as &$u) { $u = rtrim($u, '/'); }
 foreach ($SEARXNG_URLS as &$u) { $u = rtrim($u, '/'); }
@@ -124,9 +124,9 @@ function displayUrlOf(string $url, string $cite): string {
 }
 
 // ---------- SearXNG ----------
-function searxSearch(string $base, string $q, int $page): array {
-    $url = $base . '/search?q=' . urlencode($q) . '&format=json&language=ru&safesearch=0&pageno=' . max(1, $page);
-    $r = httpGet($url, 25);
+function searxSearch(string $base, string $q, int $page, string $engines = 'yahoo'): array {
+    $url = $base . '/search?q=' . urlencode($q) . '&format=json&language=ru&safesearch=0&engines=' . rawurlencode($engines) . '&pageno=' . max(1, $page);
+    $r = httpGet($url, 12);
     if ($r['status'] !== 200) throw new Exception('searx status ' . $r['status']);
     $d = json_decode($r['body'], true);
     if (!is_array($d) || !isset($d['results'])) throw new Exception('searx bad json');
@@ -147,7 +147,7 @@ function searxSearch(string $base, string $q, int $page): array {
 // ---------- upstream (ПК с Jina) ----------
 function upstreamSearch(string $base, string $q, int $page): array {
     $url = $base . '/api/search?noup=1&q=' . urlencode($q) . '&page=' . max(1, $page);
-    $r = httpGet($url, 25);
+    $r = httpGet($url, 8);
     if ($r['status'] !== 200) throw new Exception('upstream status ' . $r['status']);
     $d = json_decode($r['body'], true);
     if (!is_array($d)) throw new Exception('upstream bad json');
@@ -158,13 +158,16 @@ function upstreamSearch(string $base, string $q, int $page): array {
 function search(string $q, int $page): array {
     global $SEARXNG_URLS, $UPSTREAM_URLS;
     if ($q === '') return ['results' => [], 'source' => 'none'];
-    // 0. свой SearXNG (на телефоне)
+    // 0. свой SearXNG (на телефоне). Yahoo стабильно работает и не банит;
+    // mwmbl/seznam — резерв, если Yahoo ничего не вернул.
     foreach ($SEARXNG_URLS as $base) {
-        try {
-            $res = searxSearch($base, $q, $page);
-            $res = cleanResults($res);
-            if ($res !== []) return ['results' => $res, 'source' => 'searxng'];
-        } catch (Throwable $e) { continue; }
+        foreach (['yahoo', 'mwmbl', 'seznam'] as $engine) {
+            try {
+                $res = searxSearch($base, $q, $page, $engine);
+                $res = cleanResults($res);
+                if ($res !== []) return ['results' => $res, 'source' => 'searxng:' . $engine];
+            } catch (Throwable $e) { continue; }
+        }
     }
     // 0b. апстрим (ПК с Jina)
     foreach ($UPSTREAM_URLS as $base) {

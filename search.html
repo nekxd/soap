@@ -23,10 +23,10 @@ body {background: #fff; min-width: 0; max-width: none !important;}
   box-sizing: border-box !important;
   font-family: Arial, Helvetica, sans-serif;
 }
-#tableitself {width: 100%; border-collapse: collapse;}
+#tableitself {width: 100%; border-collapse: collapse; table-layout: fixed;}
 #tableitself td {padding: 0; vertical-align: top;}
 #menuLogo {width: 240px; min-width: 240px; padding-right: 15px;}
-#menuSelf {width: auto; padding-left: 0 !important;}
+#menuSelf {width: 100% !important; padding-left: 0 !important;}
 
 /* Force tabs strictly into ONE single horizontal line (Photo 1), NEVER wrapping into 4 rows (Photo 2) */
 #parentZaklId {
@@ -113,7 +113,13 @@ body {background: #fff; min-width: 0; max-width: none !important;}
   box-sizing: border-box;
 }
 .pl5 {padding-left: 10px; padding-right: 10px;}
-.brand_back table {width: 100%; border-collapse: collapse;}
+.pl5 table {width: 100%; border-collapse: collapse; table-layout: fixed;}
+.brand_back table {width: 100%; border-collapse: collapse; table-layout: fixed;}
+.brand_back table td.inhold {width: auto !important;}
+.brand_back table td.ct,
+.brand_back table td.cb {width: 18px !important; padding: 0;}
+.brand_back table td.btnplace {width: 94px !important;}
+.brand_back table td[rowspan="2"][nowrap] {width: 30px !important;}
 .brand_back .inhold {
   background: #fff;
   border: 1px solid #7f9db9;
@@ -135,13 +141,14 @@ body {background: #fff; min-width: 0; max-width: none !important;}
   font-weight: bold;
   font-size: 14px;
   font-family: Arial, Helvetica, sans-serif;
-  background: no-repeat top left url('assets/img/ii/r/go/btn_back.png');
-  background-size: 100% 100%;
-  border: none;
+  background: linear-gradient(#ffa51e, #ff7a00);
+  border: 1px solid #e56b00;
+  border-radius: 2px;
   cursor: pointer;
   text-align: center;
-  line-height: 32px;
+  line-height: 30px;
   padding: 0;
+  text-shadow: 0 1px 1px rgba(0,0,0,.25);
 }
 .brand_back .btnplace {
   padding: 0 8px;
@@ -188,6 +195,7 @@ body {background: #fff; min-width: 0; max-width: none !important;}
 
 /* Sidebar Banner */
 #searchBanner img {max-width: 100%; height: auto; border-radius: 3px; display: block; margin: 0 auto;}
+#menuWrap div.dista {width: 100% !important; max-width: 100%;}
 
 /* Mobile adaptation (< 768px): вертикальная телефонная вёрстка */
 @media (max-width: 768px) {
@@ -287,8 +295,10 @@ body {background: #fff; min-width: 0; max-width: none !important;}
     width: 78px !important;
     line-height: 34px !important;
     font-size: 13px !important;
-    background-color: #00468c !important;
+    background: linear-gradient(#ffa51e, #ff7a00) !important;
+    border: 1px solid #e56b00 !important;
     border-radius: 2px;
+    line-height: 32px !important;
   }
   .pl5 table, .pl5 table tbody, .pl5 table tr, .pl5 table td {
     display: block !important;
