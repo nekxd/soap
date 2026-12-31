@@ -19,11 +19,16 @@ function p_posts_read(string $local): array {
     $out = [];
     foreach ($items as $it) {
         if (!is_array($it)) continue;
-        $out[] = ['id'=>(int)($it['id']??0),'t'=>(int)($it['t']??0),'text'=>(string)($it['text']??'')];
+        $author = (string)($it['author'] ?? $local);
+        $authorNick = (string)($it['author_nick'] ?? $author);
+        $out[] = ['id'=>(int)($it['id']??0),'t'=>(int)($it['t']??0),'text'=>(string)($it['text']??''),'author'=>$author,'author_nick'=>$authorNick];
     }
     usort($out, function($a,$b){ return ($b['t']??0) <=> ($a['t']??0); });
     return $out;
 }
+function p_friends_file(string $local): string { $dir = SOAP_DATA_DIR . '/friends'; if(!is_dir($dir)) @mkdir($dir,0775,true); return $dir . '/' . preg_replace('/[^a-z0-9._-]/','',$local) . '.json'; }
+function p_friends_read(string $local): array { $d=soap_json_read(p_friends_file($local), []); $items=isset($d['items'])&&is_array($d['items'])?$d['items']:[]; $out=[]; foreach($items as $v){ if(is_string($v) && $v!=='') $out[]=$v; } return array_values(array_unique($out)); }
+function p_friends_save(string $local, array $items): bool { return soap_json_write(p_friends_file($local), ['items'=>array_values($items)]); }
 function p_posts_save(string $local, array $items): bool {
     $dir = soap_posts_dir(); if (!is_dir($dir)) @mkdir($dir, 0775, true);
     return soap_json_write(soap_posts_file($local), ['items'=>array_values($items)]);
@@ -42,7 +47,15 @@ try {
         $posts = p_posts_read((string)$profile['local']);
         $cur = soap_session_current();
         $is_me = $cur && strcasecmp((string)($cur['account']['email'] ?? ''), (string)($acc['email'] ?? '')) === 0;
-        p_out(['ok'=>true,'profile'=>$profile,'posts'=>$posts,'is_me'=>$is_me]);
+        $is_friend = false;
+        $can_post = $is_me;
+        if ($cur && !$is_me) {
+            $meLocal = soap_local_part((string)$cur['account']['email']);
+            $friends = p_friends_read($meLocal);
+            $is_friend = in_array((string)$profile['local'], $friends, true);
+            $can_post = true; // logged-in users can write on wall
+        }
+        p_out(['ok'=>true,'profile'=>$profile,'posts'=>$posts,'is_me'=>$is_me,'is_friend'=>$is_friend,'can_post'=>$can_post]);
     }
 
     if ($action === 'me') {
@@ -85,30 +98,70 @@ try {
         $text = trim($text);
         if ($text === '') p_out(['ok'=>false,'error'=>'Пустой пост'], 400);
         if (!preg_match('/^.{1,1000}$/us', $text)) p_out(['ok'=>false,'error'=>'Пост слишком длинный (макс. 1000 символов)'], 400);
-        $local = soap_local_part((string)$cur['account']['email']);
+        $meLocal = soap_local_part((string)$cur['account']['email']);
+        $target = strtolower(trim(soap_req('local', $meLocal)));
+        if (!preg_match('/^[a-z0-9][a-z0-9._-]{1,19}$/', $target)) $target = $meLocal;
+        $targetAcc = soap_account_by_local($target);
+        if (!$targetAcc || !empty($targetAcc['banned'])) p_out(['ok'=>false,'error'=>'Профиль не найден'], 404);
+        $local = soap_local_part((string)$targetAcc['email']);
         $fp = soap_lock('posts_' . preg_replace('/[^a-z0-9._-]/','',$local) . '.lock');
         $items = p_posts_read($local);
         $id = (int)(time() . rand(10,99));
-        $items[] = ['id'=>$id,'t'=>time(),'text'=>$text];
+        $post = ['id'=>$id,'t'=>time(),'text'=>$text,'author'=>$meLocal,'author_nick'=>(string)($cur['account']['nick'] ?? $meLocal)];
+        $items[] = $post;
         if (count($items) > 100) $items = array_slice($items, -100);
         $ok = p_posts_save($local, $items);
         if ($fp) soap_unlock($fp);
         if (!$ok) p_out(['ok'=>false,'error'=>'Не удалось сохранить пост'], 500);
-        p_out(['ok'=>true,'post'=>['id'=>$id,'t'=>time(),'text'=>$text]]);
+        p_out(['ok'=>true,'post'=>$post]);
     }
 
     if ($action === 'post_del') {
         if ($method !== 'POST') p_out(['ok'=>false,'error'=>'Требуется POST'], 405);
         $cur = p_require_login();
         $id = (int)soap_req('id','0');
-        $local = soap_local_part((string)$cur['account']['email']);
-        $fp = soap_lock('posts_' . preg_replace('/[^a-z0-9._-]/','',$local) . '.lock');
-        $items = p_posts_read($local);
+        $meLocal = soap_local_part((string)$cur['account']['email']);
+        $target = strtolower(trim(soap_req('local', $meLocal)));
+        if (!preg_match('/^[a-z0-9][a-z0-9._-]{1,19}$/', $target)) $target = $meLocal;
+        $fp = soap_lock('posts_' . preg_replace('/[^a-z0-9._-]/','',$target) . '.lock');
+        $items = p_posts_read($target);
         $new = []; $found=false;
-        foreach ($items as $it) { if ((int)$it['id'] === $id) { $found=true; continue; } $new[]=$it; }
-        if ($found) p_posts_save($local, $new);
+        foreach ($items as $it) {
+            $pid = (int)($it['id'] ?? 0);
+            $author = (string)($it['author'] ?? $target);
+            if ($pid === $id && ($meLocal === $target || $meLocal === $author || !empty($cur['account']['is_admin']))) { $found=true; continue; }
+            $new[]=$it;
+        }
+        if ($found) p_posts_save($target, $new);
         if ($fp) soap_unlock($fp);
         p_out(['ok'=>true,'removed'=>$found]);
+    }
+
+    if ($action === 'friend_add' || $action === 'friend_remove') {
+        if ($method !== 'POST') p_out(['ok'=>false,'error'=>'Требуется POST'], 405);
+        $cur = p_require_login();
+        $meLocal = soap_local_part((string)$cur['account']['email']);
+        $target = strtolower(trim(soap_req('local','')));
+        $acc = soap_account_by_local($target);
+        if (!$acc) p_out(['ok'=>false,'error'=>'Пользователь не найден'], 404);
+        $target = soap_local_part((string)$acc['email']);
+        if ($target === $meLocal) p_out(['ok'=>false,'error'=>'Нельзя добавить самого себя'], 400);
+        $fp = soap_lock('friends_' . preg_replace('/[^a-z0-9._-]/','',$meLocal) . '.lock');
+        $items = p_friends_read($meLocal);
+        $items = array_values(array_filter($items, function($v) use ($target){ return $v !== $target; }));
+        if ($action === 'friend_add') $items[] = $target;
+        $ok = p_friends_save($meLocal, $items);
+        if ($fp) soap_unlock($fp);
+        if (!$ok) p_out(['ok'=>false,'error'=>'Не удалось сохранить'], 500);
+        p_out(['ok'=>true,'is_friend'=>($action==='friend_add'),'friends_count'=>count($items)]);
+    }
+
+    if ($action === 'friends') {
+        $cur = p_require_login();
+        $meLocal = soap_local_part((string)$cur['account']['email']);
+        $items = p_friends_read($meLocal);
+        $out=[]; foreach($items as $loc){ $a=soap_account_by_local($loc); if($a && empty($a['banned'])) $out[]=soap_profile_public($a); }
+        p_out(['ok'=>true,'items'=>$out]);
     }
 
     p_out(['ok'=>false,'error'=>'Неизвестное действие'], 400);

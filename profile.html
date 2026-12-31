@@ -107,10 +107,11 @@ function api(url, body, cb){
   x.onreadystatechange=function(){ if(x.readyState!==4) return; var d=null; try{d=JSON.parse(x.responseText);}catch(e){} cb(null,d,x.status); };
   if(body){ x.setRequestHeader('Content-Type','application/x-www-form-urlencoded'); x.send(body); } else x.send(null);
 }
-var ME=null, PROFILE=null, IS_ME=false;
+var ME=null, PROFILE=null, IS_ME=false, ME_LOCAL='';
 
-function render(profile, posts, isMe){
-  PROFILE=profile; IS_ME=!!isMe;
+var IS_FRIEND=false, CAN_POST=false;
+function render(profile, posts, isMe, isFriend, canPost){
+  PROFILE=profile; IS_ME=!!isMe; IS_FRIEND=!!isFriend; CAN_POST=!!canPost;
   $('status').style.display='none';
   $('profileCard').style.display='block';
   var name = trim((profile.first_name||'')+' '+(profile.last_name||''));
@@ -127,13 +128,21 @@ function render(profile, posts, isMe){
   $('pMeta').innerHTML = meta.join(' &nbsp;•&nbsp; ');
   $('pBday').style.display = profile.birthday_today ? 'inline-block' : 'none';
   var actions = '';
-  if (!isMe) actions += '<a class="btn" href="dm.html?with=' + encodeURIComponent(profile.local||'') + '">Написать сообщение</a>';
+  if (!isMe) {
+    actions += '<a class="btn" href="dm.html?with=' + encodeURIComponent(profile.local||'') + '">Написать в ЛС</a> ';
+    actions += '<a class="btn" href="#" id="friendBtn" onclick="toggleFriend();return false;">' + (IS_FRIEND ? 'Убрать из друзей' : 'Добавить в друзья') + '</a> ';
+    actions += '<a class="btn" href="#postBox" onclick="try{document.getElementById(\'postText\').focus();}catch(e){}">Написать на странице</a>';
+  }
   if (isMe) actions += '<a class="btn" href="dm.html">Мои сообщения</a> <a class="btn" href="login.html" onclick="logout();return false;">Выйти</a>';
   $('pActions').innerHTML = actions;
 
   $('editBox').style.display = isMe ? 'block' : 'none';
-  $('postBox').style.display = isMe ? 'block' : 'none';
+  $('postBox').style.display = (isMe || CAN_POST) ? 'block' : 'none';
   $('postsBox').style.display = 'block';
+  var ph = isMe ? 'Что нового?' : ('Написать на странице ' + (profile.nick||profile.local||'') + '...');
+  $('postText').placeholder = ph;
+  var ptitle = document.querySelector('#postBox h3');
+  if (ptitle) ptitle.innerHTML = isMe ? 'Новый пост' : 'Написать на странице';
   if (isMe) {
     $('eFirst').value = profile.first_name || '';
     $('eLast').value = profile.last_name || '';
@@ -148,9 +157,13 @@ function renderPosts(posts){
   var html='';
   for (var i=0;i<posts.length;i++){
     var p=posts[i];
+    var author = p.author_nick || p.author || '';
+    var authorLocal = p.author || '';
+    var canDel = IS_ME || (PROFILE && authorLocal && authorLocal === (ME_LOCAL||''));
+    var authorHtml = (author && PROFILE && authorLocal !== PROFILE.local) ? ('<a href="profile.html?u='+encodeURIComponent(authorLocal)+'">'+esc(author)+'</a> · ') : '';
     html += '<div class="post">' +
-      (IS_ME ? '<a class="del" href="#" onclick="delPost('+Number(p.id||0)+');return false;">удалить</a>' : '') +
-      '<div class="t">'+esc(fmtDate(p.t||0))+'</div>' +
+      (canDel ? '<a class="del" href="#" onclick="delPost('+Number(p.id||0)+');return false;">удалить</a>' : '') +
+      '<div class="t">'+authorHtml+esc(fmtDate(p.t||0))+'</div>' +
       '<div class="txt">'+esc(p.text||'')+'</div></div>';
   }
   $('postsList').innerHTML = html;
@@ -174,7 +187,8 @@ function load(){
       return;
     }
     ME = d.profile && d.is_me ? d.profile : ME;
-    render(d.profile, d.posts||[], d.is_me);
+    if (d.is_me && d.profile) ME_LOCAL = d.profile.local || '';
+    render(d.profile, d.posts||[], d.is_me, d.is_friend, d.can_post);
   });
 }
 
@@ -192,7 +206,8 @@ function addPost(){
   var text = trim($('postText').value||'');
   if(!text){ $('postMsg').innerHTML='<span class="err">Введите текст.</span>'; return; }
   $('postMsg').innerHTML='Публикация...';
-  api('profile.php', 'action=post_add&text='+encodeURIComponent(text), function(err,d){
+  var target = (PROFILE && PROFILE.local) ? PROFILE.local : '';
+  api('profile.php', 'action=post_add&local='+encodeURIComponent(target)+'&text='+encodeURIComponent(text), function(err,d){
     if(err||!d||!d.ok){ $('postMsg').innerHTML='<span class="err">'+esc((d&&d.error)||err||'Ошибка')+'</span>'; return; }
     $('postText').value=''; $('postMsg').innerHTML='<span class="ok">Опубликовано.</span>';
     load();
@@ -200,7 +215,17 @@ function addPost(){
 }
 function delPost(id){
   if(!confirm('Удалить пост?')) return;
-  api('profile.php', 'action=post_del&id='+encodeURIComponent(id), function(err,d){ load(); });
+  var target = (PROFILE && PROFILE.local) ? PROFILE.local : '';
+  api('profile.php', 'action=post_del&local='+encodeURIComponent(target)+'&id='+encodeURIComponent(id), function(err,d){ load(); });
+}
+function toggleFriend(){
+  if(!PROFILE) return;
+  var action = IS_FRIEND ? 'friend_remove' : 'friend_add';
+  api('profile.php', 'action='+action+'&local='+encodeURIComponent(PROFILE.local||''), function(err,d){
+    if(err||!d||!d.ok){ alert((d&&d.error)||err||'Ошибка'); return; }
+    IS_FRIEND = !!d.is_friend;
+    var btn=$('friendBtn'); if(btn) btn.innerHTML = IS_FRIEND ? 'Убрать из друзей' : 'Добавить в друзья';
+  });
 }
 
 function logout(){

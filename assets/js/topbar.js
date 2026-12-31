@@ -216,7 +216,7 @@ window.onerror = function (msg, url, line) {
   }
   function renderUser(acc) {
     document.getElementById('soapTopRight').innerHTML =
-      '<span class="st-user">' + esc(acc.email) + '</span><a href="#" id="soapTopLogout">выход</a>';
+      '<a class="st-user" href="profile.html" title="Мой профиль" style="color:#fff;text-decoration:underline;">' + esc(acc.email) + '</a><a href="#" id="soapTopLogout">выход</a>';
     document.getElementById('soapTopLogout').onclick = function () {
       xhr('POST', 'account.php', 'action=logout', function () {
         try {

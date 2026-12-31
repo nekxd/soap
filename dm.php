@@ -37,6 +37,7 @@ try {
         $myLocal = soap_local_part((string)$me['email']);
         $idx = dm_index_read();
         $out = [];
+        $seen = [];
         foreach ($idx as $k=>$v) {
             if (!is_array($v)) continue;
             $a=(string)($v['a']??''); $b=(string)($v['b']??'');
@@ -45,13 +46,30 @@ try {
             $acc = soap_account_by_local($other);
             if (!$acc || !empty($acc['banned'])) continue;
             $pub = soap_profile_public($acc);
+            $seen[$pub['local']] = true;
             $out[] = [
                 'local'=>$pub['local'],'nick'=>$pub['nick'],'avatar_url'=>$pub['avatar_url'],'has_avatar'=>$pub['has_avatar'],
                 'birthday_today'=>$pub['birthday_today'],
                 'last_text'=>(string)($v['last_text']??''),'last_nick'=>(string)($v['last_nick']??''),'t'=>(int)($v['t']??0),
             ];
         }
-        usort($out, function($x,$y){ return ($y['t']??0) <=> ($x['t']??0); });
+        // Для админа показываем всех зарегистрированных пользователей в ЛС (как контакты)
+        if (!empty($me['is_admin'])) {
+            $accounts = soap_accounts_read();
+            foreach ($accounts as $acc) {
+                if (!is_array($acc) || !empty($acc['banned'])) continue;
+                $local = soap_local_part((string)($acc['email'] ?? ''));
+                if ($local === '' || $local === $myLocal) continue;
+                if (isset($seen[$local])) continue;
+                $pub = soap_profile_public($acc);
+                $out[] = [
+                    'local'=>$pub['local'],'nick'=>$pub['nick'],'avatar_url'=>$pub['avatar_url'],'has_avatar'=>$pub['has_avatar'],
+                    'birthday_today'=>$pub['birthday_today'],
+                    'last_text'=>'(нет сообщений)','last_nick'=>'','t'=>0,
+                ];
+            }
+        }
+        usort($out, function($x,$y){ $dt = ($y['t']??0) <=> ($x['t']??0); if ($dt !== 0) return $dt; return strcasecmp((string)($x['nick']??$x['local']??''), (string)($y['nick']??$y['local']??'')); });
         dm_out(['ok'=>true,'items'=>$out]);
     }
 

@@ -59,6 +59,26 @@ try {
     }
 
     if ($action === 'register') {
+        $capToken = soap_req('captcha_token', '');
+        $capAns = soap_req('captcha_answer', '');
+        $capOk = false;
+        $raw = base64_decode($capToken, true);
+        if ($raw !== false) {
+            $parts = explode(':', $raw);
+            if (count($parts) === 3) {
+                [$ts,$ans,$sig] = $parts;
+                if (ctype_digit((string)$ts) && preg_match('/^-?\d+$/', (string)$ans)) {
+                    $ts = (int)$ts;
+                    $secretFile = SOAP_DATA_DIR . '/captcha_secret.txt';
+                    $secret = is_file($secretFile) ? trim((string)@file_get_contents($secretFile)) : '';
+                    if ($secret !== '' && abs(time() - $ts) <= 20*60) {
+                        $good = hash_hmac('sha256', $ts . ':' . $ans, $secret);
+                        if (hash_equals($good, $sig) && trim($capAns) === (string)$ans) $capOk = true;
+                    }
+                }
+            }
+        }
+        if (!$capOk) soap_api_out(['ok' => false, 'error' => 'Неверная капча. Решите пример и попробуйте снова.'], 400);
         $r = soap_register_account(soap_req('login'), soap_req('password'), soap_req('nick'));
         if (!$r['ok']) soap_api_out(['ok' => false, 'error' => $r['error']], 400);
         $s = soap_session_create((string)$r['account']['email'], false);

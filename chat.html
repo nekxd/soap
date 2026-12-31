@@ -446,7 +446,7 @@ function appendMessage(m) {
   div.setAttribute('data-id', id);
   var adminBtn = CAN_ADMIN ? ' <a href="#" class="delMsg" title="Удалить сообщение" onclick="return adminDeleteMsg(' + Number(m.id) + ');">&times;</a>' : '';
   div.innerHTML = '<span class="tm">[' + esc(m.time || '') + ']</span> ' +
-    '<span class="nk" style="color:' + colorFor(m.nick) + ';" onclick="mention(\'' + esc(m.nick).replace(/'/g, '\\\'') + '\')">' + esc(m.nick) + '</span>: ' +
+    '<a class="nk" style="color:' + colorFor(m.nick) + '; text-decoration:none;" href="profile.html?nick=' + encodeURIComponent(m.nick || '') + '" onclick="return nickClick(event, \'' + esc(m.nick).replace(/'/g, '\\\'') + '\')" title="Открыть профиль">' + esc(m.nick) + '</a>: ' +
     '<span class="tx">' + formatText(m.text) + '</span>' + adminBtn;
   log.appendChild(div);
   if (stick) scrollBottom(true);
@@ -490,6 +490,12 @@ function adminDeleteMsgGo(id) {
   });
   return false;
 }
+function nickClick(ev, nick) {
+  // normal click opens profile; shift-click mentions
+  ev = ev || window.event;
+  if (ev && (ev.shiftKey || ev.ctrlKey || ev.metaKey)) { mention(nick); if (ev.preventDefault) ev.preventDefault(); return false; }
+  return true;
+}
 function mention(nick) {
   var inp = $('chatText');
   if (!inp) return;
@@ -508,7 +514,7 @@ function renderUsers(users, online) {
   var html = '';
   for (var i = 0; i < users.length; i++) {
     var u = users[i];
-    html += '<li onclick="mention(\'' + esc(u).replace(/'/g, '\\\'') + '\')" title="Обратиться"><span class="dot"></span><span class="un" style="color:' + colorFor(u) + '; font-weight:' + (u === NICK ? 'bold' : 'normal') + ';">' + esc(u) + '</span></li>';
+    html += '<li><span class="dot"></span><a class="un" style="color:' + colorFor(u) + '; font-weight:' + (u === NICK ? 'bold' : 'normal') + '; text-decoration:none;" href="profile.html?nick=' + encodeURIComponent(u) + '" onclick="return nickClick(event, \'' + esc(u).replace(/'/g, '\\\'') + '\')" title="Открыть профиль">' + esc(u) + '</a> <a href="#" onclick="mention(\'' + esc(u).replace(/'/g, '\\\'') + '\'); return false;" title="Обратиться" style="color:#888;text-decoration:none;font-size:10px;">@</a></li>';
   }
   list.innerHTML = html;
 }

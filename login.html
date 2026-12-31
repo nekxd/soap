@@ -69,6 +69,11 @@ label {display: block; margin: 10px 0 4px 0; font-size: 12px; color: #555;}
       <label for="rNick">Ник в чате</label>
       <input type="text" id="rNick" class="inp" maxlength="20" autocomplete="off" />
       <div class="hint">2–20 символов, закрепится за аккаунтом</div>
+      <label for="rCap">Капча</label>
+      <div class="hint" id="capQ" style="margin-bottom:4px; font-size:12px; color:#333;">Загрузка капчи...</div>
+      <input type="text" id="rCap" class="inp" maxlength="10" autocomplete="off" style="width:120px;" />
+      <input type="hidden" id="capToken" value="" />
+      <div class="hint"><a href="#" onclick="loadCaptcha();return false;">Обновить капчу</a></div>
       <button type="submit" class="btn" id="rBtn">Зарегистрироваться</button>
       <div class="err" id="rErr"></div>
     </form>
@@ -113,9 +118,23 @@ function showTab(t) {
   $('tLogin').className = reg ? '' : 'cur';
   $('tReg').className = reg ? 'cur' : '';
   $('lErr').innerHTML = ''; $('rErr').innerHTML = '';
+  if (reg) loadCaptcha();
   try { (reg ? $('rLogin') : $('lLogin')).focus(); } catch (e) {}
   return false;
 }
+function loadCaptcha() {
+  var q = $('capQ'); if (q) q.innerHTML = 'Загрузка капчи...';
+  var x = new XMLHttpRequest();
+  x.open('GET', 'captcha.php?action=new&_=' + (new Date().getTime()), true);
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    var obj=null; try{ obj=JSON.parse(x.responseText); }catch(e){}
+    if (obj && obj.ok) { $('capQ').innerHTML = esc(obj.q || ''); $('capToken').value = obj.token || ''; $('rCap').value=''; }
+    else { $('capQ').innerHTML = 'Не удалось загрузить капчу.'; }
+  };
+  x.send(null);
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function post(data, cb) {
   var body = [];
   for (var k in data) if (data.hasOwnProperty(k)) body.push(encodeURIComponent(k) + '=' + encodeURIComponent(data[k]));
@@ -156,13 +175,15 @@ function doLogin() {
 }
 function doReg() {
   var l = trim($('rLogin').value), p = $('rPass').value, n = trim($('rNick').value);
+  var cap = trim($('rCap').value), capToken = $('capToken').value || '';
   setErr('rErr', '');
   if (!l || !p || !n) { setErr('rErr', 'Заполните логин, пароль и ник'); return false; }
+  if (!cap) { setErr('rErr', 'Введите ответ на капчу'); return false; }
   $('rBtn').disabled = true;
-  post({action: 'register', login: l, password: p, nick: n}, function (res) {
+  post({action: 'register', login: l, password: p, nick: n, captcha_token: capToken, captcha_answer: cap}, function (res) {
     $('rBtn').disabled = false;
     if (!res) { setErr('rErr', 'Нет связи с сервером'); return; }
-    if (!res.ok) { setErr('rErr', res.error || 'Ошибка регистрации'); return; }
+    if (!res.ok) { setErr('rErr', res.error || 'Ошибка регистрации'); loadCaptcha(); return; }
     done();
   });
   return false;
