@@ -383,6 +383,72 @@ try {
         soap_api_out(['ok' => true, 'maintenance' => soap_maintenance_get()], 200, $cb);
     }
 
+    if ($action === 'meta_get') {
+        soap_api_out(['ok' => true, 'meta' => soap_site_meta_get()], 200, $cb);
+    }
+
+    if ($action === 'notice_add') {
+        $text = soap_clean_line(soap_req('text', ''), 300);
+        $type = soap_clean_line(soap_req('type', 'info'), 20);
+        if ($text === '') soap_api_out(['ok' => false, 'error' => 'Введите текст объявления'], 400, $cb);
+        if (!in_array($type, ['info','warn','danger','ok'], true)) $type = 'info';
+        $fp = soap_lock('site_meta.lock');
+        $meta = soap_site_meta_get();
+        $notices = $meta['notices'];
+        $id = (int)(time() . rand(10,99));
+        $notices[] = ['id'=>$id,'text'=>$text,'type'=>$type,'t'=>time(),'by'=>$adminEmail];
+        $meta['notices'] = array_values($notices);
+        $ok = soap_site_meta_save($meta);
+        if ($fp) soap_unlock($fp);
+        if (!$ok) soap_api_out(['ok'=>false,'error'=>'Не удалось сохранить'], 500, $cb);
+        soap_api_out(['ok'=>true,'meta'=>soap_site_meta_get()], 200, $cb);
+    }
+
+    if ($action === 'notice_delete') {
+        $id = (int)soap_req('id','0');
+        $fp = soap_lock('site_meta.lock');
+        $meta = soap_site_meta_get();
+        $n = [];
+        foreach ($meta['notices'] as $it) { if ((int)($it['id']??0) !== $id) $n[]=$it; }
+        $meta['notices'] = array_values($n);
+        $ok = soap_site_meta_save($meta);
+        if ($fp) soap_unlock($fp);
+        if (!$ok) soap_api_out(['ok'=>false,'error'=>'Не удалось сохранить'], 500, $cb);
+        soap_api_out(['ok'=>true,'meta'=>soap_site_meta_get()], 200, $cb);
+    }
+
+    if ($action === 'countdown_add') {
+        $title = soap_clean_line(soap_req('title',''), 120);
+        $date = soap_clean_line(soap_req('date',''), 30); // YYYY-MM-DD or YYYY-MM-DDTHH:MM
+        if ($title === '') soap_api_out(['ok'=>false,'error'=>'Введите название отсчёта'], 400, $cb);
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/', $date)) soap_api_out(['ok'=>false,'error'=>'Дата: ГГГГ-ММ-ДД или ГГГГ-ММ-ДДTЧЧ:ММ'], 400, $cb);
+        $ts = strtotime($date);
+        if ($ts === false) soap_api_out(['ok'=>false,'error'=>'Некорректная дата'], 400, $cb);
+        $fp = soap_lock('site_meta.lock');
+        $meta = soap_site_meta_get();
+        $items = $meta['countdowns'];
+        $id = (int)(time() . rand(10,99));
+        $items[] = ['id'=>$id,'title'=>$title,'date'=>$date,'ts'=>$ts,'t'=>time(),'by'=>$adminEmail];
+        $meta['countdowns'] = array_values($items);
+        $ok = soap_site_meta_save($meta);
+        if ($fp) soap_unlock($fp);
+        if (!$ok) soap_api_out(['ok'=>false,'error'=>'Не удалось сохранить'], 500, $cb);
+        soap_api_out(['ok'=>true,'meta'=>soap_site_meta_get()], 200, $cb);
+    }
+
+    if ($action === 'countdown_delete') {
+        $id = (int)soap_req('id','0');
+        $fp = soap_lock('site_meta.lock');
+        $meta = soap_site_meta_get();
+        $n = [];
+        foreach ($meta['countdowns'] as $it) { if ((int)($it['id']??0) !== $id) $n[]=$it; }
+        $meta['countdowns'] = array_values($n);
+        $ok = soap_site_meta_save($meta);
+        if ($fp) soap_unlock($fp);
+        if (!$ok) soap_api_out(['ok'=>false,'error'=>'Не удалось сохранить'], 500, $cb);
+        soap_api_out(['ok'=>true,'meta'=>soap_site_meta_get()], 200, $cb);
+    }
+
     soap_api_out(['ok' => false, 'error' => 'Неизвестное действие'], 400, $cb);
 } catch (Throwable $e) {
     soap_api_out(['ok' => false, 'error' => 'Ошибка сервера: ' . $e->getMessage()], 500, $cb);

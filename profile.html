@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Профиль — soap</title>
+<link rel="shortcut icon" href="assets/img/ii/r/favicon.ico" type="image/x-icon" />
+<link rel="stylesheet" type="text/css" href="assets/css/soap_mail.css" />
+<link rel="stylesheet" type="text/css" href="assets/css/topbar.css" />
+<link rel="stylesheet" type="text/css" href="assets/css/page.css" />
+<style>
+.prof-wrap{max-width:860px;margin:12px auto;padding:0 10px;font:13px Arial,Tahoma,sans-serif;color:#333;}
+.prof-card{background:#f7fbff;border:1px solid #c9d8e8;padding:14px;overflow:hidden;}
+.prof-ava{float:left;width:100px;height:100px;border:1px solid #9bb8d3;background:#d9e6f2;margin:0 14px 10px 0;object-fit:cover;}
+.prof-name{font-size:20px;color:#00468c;margin:0 0 4px;}
+.prof-nick{color:#666;margin:0 0 8px;}
+.prof-meta{margin:6px 0;color:#444;}
+.prof-bday{display:inline-block;background:#fff3cd;border:1px solid #e6c86a;color:#8a5200;padding:3px 8px;border-radius:3px;font-weight:bold;margin:6px 0;}
+.prof-actions a,.prof-actions button{margin-right:8px;}
+.box2{background:#fff;border:1px solid #c9d8e8;margin-top:12px;}
+.box2 h3{margin:0;padding:8px 10px;background:#e8f1fa;border-bottom:1px solid #c9d8e8;font-size:14px;color:#00468c;}
+.box2 .in{padding:10px;}
+.field{margin:8px 0;}
+.field label{display:block;font-size:12px;color:#555;margin-bottom:3px;}
+.field input[type=text],.field input[type=date]{width:280px;max-width:95%;padding:5px;border:1px solid #9bb8d3;font:13px Arial;}
+.post{border-bottom:1px solid #e3eaf2;padding:8px 0;}
+.post:last-child{border-bottom:none;}
+.post .t{font-size:11px;color:#777;margin-bottom:4px;}
+.post .txt{white-space:pre-wrap;word-wrap:break-word;}
+.post .del{float:right;font-size:11px;}
+.hint{font-size:11px;color:#666;}
+.err{color:#c00;margin-top:6px;}
+.ok{color:#1f6b2a;margin-top:6px;}
+.btn{padding:5px 12px;border:1px solid #6a8fb3;background:#e8f1fa;color:#00468c;cursor:pointer;font:12px Arial;}
+.btn:hover{background:#dbeaf7;}
+.clear{clear:both;}
+@media(max-width:600px){.prof-ava{float:none;display:block;margin:0 0 10px 0;}.field input[type=text],.field input[type=date]{width:95%;}}
+</style>
+</head>
+<body>
+<script type="text/javascript" src="assets/js/topbar.js"></script>
+<div class="pg-header"><div class="pg-header-inner">
+  <a href="index.html" class="pg-logo"><img src="assets/img/logo.gif" alt="@ soap" /></a>
+  <div class="pg-nav"><a href="index.html">Главная</a><a href="search.html">Поиск</a><a href="chat.html">Чат</a><a href="dm.html">Личные сообщения</a><a href="profile.html" class="active">Профиль</a><a href="about.html">О компании</a></div>
+</div></div>
+<div class="pg-crumbs"><div class="pg-crumbs-inner"><a href="index.html">Главная</a> &raquo; <span id="crumbName">Профиль</span></div></div>
+
+<div class="prof-wrap">
+  <div id="status" class="hint">Загрузка…</div>
+
+  <div id="profileCard" class="prof-card" style="display:none;">
+    <img id="pAva" class="prof-ava" src="avatar.php?u=_" alt="avatar" />
+    <div class="prof-name" id="pName"></div>
+    <div class="prof-nick" id="pNick"></div>
+    <div id="pBday" class="prof-bday" style="display:none;">🎂 У пользователя сегодня день рождения!</div>
+    <div class="prof-meta" id="pMeta"></div>
+    <div class="prof-actions" id="pActions"></div>
+    <div class="clear"></div>
+  </div>
+
+  <div id="editBox" class="box2" style="display:none;">
+    <h3>Редактировать профиль</h3>
+    <div class="in">
+      <div class="field"><label>Имя</label><input type="text" id="eFirst" maxlength="30" /></div>
+      <div class="field"><label>Фамилия</label><input type="text" id="eLast" maxlength="30" /></div>
+      <div class="field"><label>Никнейм (показывается в чатах)</label><input type="text" id="eNick" maxlength="20" /></div>
+      <div class="field"><label>Дата рождения</label><input type="date" id="eBirth" /></div>
+      <div><button class="btn" onclick="saveProfile();return false;">Сохранить профиль</button></div>
+      <div id="saveMsg" class="hint"></div>
+      <hr style="border:none;border-top:1px solid #d9e6f2;margin:12px 0;" />
+      <div class="field"><label>Аватар (будет сжат до 100×100 webp)</label><input type="file" id="avaFile" accept="image/*" /></div>
+      <div class="hint">Выбери картинку — она автоматически уменьшится до 100×100 и загрузится как webp.</div>
+      <div id="avaMsg" class="hint"></div>
+    </div>
+  </div>
+
+  <div id="postBox" class="box2" style="display:none;">
+    <h3>Новый пост</h3>
+    <div class="in">
+      <textarea id="postText" style="width:98%;max-width:700px;height:80px;padding:6px;border:1px solid #9bb8d3;font:13px Arial;"></textarea>
+      <div style="margin-top:6px;"><button class="btn" onclick="addPost();return false;">Опубликовать</button></div>
+      <div id="postMsg" class="hint"></div>
+    </div>
+  </div>
+
+  <div id="postsBox" class="box2" style="display:none;">
+    <h3>Посты</h3>
+    <div class="in" id="postsList"><div class="hint">Пока нет постов.</div></div>
+  </div>
+</div>
+
+<script type="text/javascript">
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function trim(s){ return String(s==null?'':s).replace(/^\s+|\s+$/g,''); }
+function fmtDate(ts){ if(!ts) return ''; var d=new Date(ts*1000); function p(n){return n<10?'0'+n:n;} return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function fmtBirth(s){
+  if(!s) return '';
+  var m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return s;
+  var months=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  return parseInt(m[3],10)+' '+months[parseInt(m[2],10)-1]+' '+m[1];
+}
+function qs(name){ var m=(location.search||'').match(new RegExp('[?&]'+name+'=([^&]*)')); return m?decodeURIComponent(m[1].replace(/\+/g,' ')):''; }
+function api(url, body, cb){
+  var x; try{x=new XMLHttpRequest();}catch(e){cb('XHR error');return;}
+  x.open(body?'POST':'GET', url, true);
+  x.onreadystatechange=function(){ if(x.readyState!==4) return; var d=null; try{d=JSON.parse(x.responseText);}catch(e){} cb(null,d,x.status); };
+  if(body){ x.setRequestHeader('Content-Type','application/x-www-form-urlencoded'); x.send(body); } else x.send(null);
+}
+var ME=null, PROFILE=null, IS_ME=false;
+
+function render(profile, posts, isMe){
+  PROFILE=profile; IS_ME=!!isMe;
+  $('status').style.display='none';
+  $('profileCard').style.display='block';
+  var name = trim((profile.first_name||'')+' '+(profile.last_name||''));
+  $('pName').innerHTML = esc(name || profile.nick || profile.local || 'Пользователь');
+  $('pNick').innerHTML = '@' + esc(profile.nick||profile.local||'') + ' <span class="hint">(' + esc(profile.local||'') + '@soap.mail)</span>';
+  $('crumbName').innerHTML = esc(profile.nick||profile.local||'Профиль');
+  document.title = (profile.nick||profile.local||'Профиль') + ' — soap';
+  var ava = profile.avatar_url || ('avatar.php?u=' + encodeURIComponent(profile.local||'_'));
+  $('pAva').src = ava;
+  $('pAva').onerror = function(){ this.onerror=null; this.src='avatar.php?u=_'; };
+  var meta = [];
+  if (profile.birth_date) meta.push('День рождения: ' + esc(fmtBirth(profile.birth_date)));
+  if (profile.created) meta.push('На soap с ' + esc(fmtDate(profile.created)));
+  $('pMeta').innerHTML = meta.join(' &nbsp;•&nbsp; ');
+  $('pBday').style.display = profile.birthday_today ? 'inline-block' : 'none';
+  var actions = '';
+  if (!isMe) actions += '<a class="btn" href="dm.html?with=' + encodeURIComponent(profile.local||'') + '">Написать сообщение</a>';
+  if (isMe) actions += '<a class="btn" href="dm.html">Мои сообщения</a> <a class="btn" href="login.html" onclick="logout();return false;">Выйти</a>';
+  $('pActions').innerHTML = actions;
+
+  $('editBox').style.display = isMe ? 'block' : 'none';
+  $('postBox').style.display = isMe ? 'block' : 'none';
+  $('postsBox').style.display = 'block';
+  if (isMe) {
+    $('eFirst').value = profile.first_name || '';
+    $('eLast').value = profile.last_name || '';
+    $('eNick').value = profile.nick || '';
+    $('eBirth').value = profile.birth_date || '';
+  }
+  renderPosts(posts||[]);
+}
+
+function renderPosts(posts){
+  if (!posts.length) { $('postsList').innerHTML = '<div class="hint">Пока нет постов.</div>'; return; }
+  var html='';
+  for (var i=0;i<posts.length;i++){
+    var p=posts[i];
+    html += '<div class="post">' +
+      (IS_ME ? '<a class="del" href="#" onclick="delPost('+Number(p.id||0)+');return false;">удалить</a>' : '') +
+      '<div class="t">'+esc(fmtDate(p.t||0))+'</div>' +
+      '<div class="txt">'+esc(p.text||'')+'</div></div>';
+  }
+  $('postsList').innerHTML = html;
+}
+
+function load(){
+  var u = qs('u') || qs('local');
+  var nick = qs('nick');
+  var url = 'profile.php?action=get';
+  if (u) url += '&local=' + encodeURIComponent(u);
+  else if (nick) url += '&nick=' + encodeURIComponent(nick);
+  else url = 'profile.php?action=me';
+  api(url, null, function(err, d, status){
+    if (err || !d) { $('status').innerHTML = '<span class="err">Ошибка загрузки.</span>'; return; }
+    if (!d.ok) {
+      if (status === 401 || d.auth === false) {
+        $('status').innerHTML = 'Нужно <a href="login.html">войти</a>, чтобы открыть свой профиль. Или открой профиль по ссылке: profile.html?u=login';
+      } else {
+        $('status').innerHTML = '<span class="err">'+esc(d.error||'Ошибка')+'</span>';
+      }
+      return;
+    }
+    ME = d.profile && d.is_me ? d.profile : ME;
+    render(d.profile, d.posts||[], d.is_me);
+  });
+}
+
+function saveProfile(){
+  var body = 'action=save&first_name='+encodeURIComponent($('eFirst').value)+'&last_name='+encodeURIComponent($('eLast').value)+'&nick='+encodeURIComponent($('eNick').value)+'&birth_date='+encodeURIComponent($('eBirth').value);
+  $('saveMsg').innerHTML = 'Сохранение...';
+  api('profile.php', body, function(err,d){
+    if(err||!d||!d.ok){ $('saveMsg').innerHTML='<span class="err">'+esc((d&&d.error)||err||'Ошибка')+'</span>'; return; }
+    $('saveMsg').innerHTML = '<span class="ok">Сохранено.</span>';
+    load();
+  });
+}
+
+function addPost(){
+  var text = trim($('postText').value||'');
+  if(!text){ $('postMsg').innerHTML='<span class="err">Введите текст.</span>'; return; }
+  $('postMsg').innerHTML='Публикация...';
+  api('profile.php', 'action=post_add&text='+encodeURIComponent(text), function(err,d){
+    if(err||!d||!d.ok){ $('postMsg').innerHTML='<span class="err">'+esc((d&&d.error)||err||'Ошибка')+'</span>'; return; }
+    $('postText').value=''; $('postMsg').innerHTML='<span class="ok">Опубликовано.</span>';
+    load();
+  });
+}
+function delPost(id){
+  if(!confirm('Удалить пост?')) return;
+  api('profile.php', 'action=post_del&id='+encodeURIComponent(id), function(err,d){ load(); });
+}
+
+function logout(){
+  // clear chat session too; site session is cookie-based, call admin logout? no, there's no public logout endpoint.
+  // simple: clear cookie via login page flow not available; just go to login.
+  document.cookie = 'soap_sid=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+  try{ localStorage.removeItem('chat_token'); localStorage.removeItem('chat_email'); localStorage.removeItem('chat_nick'); }catch(e){}
+  location.href='login.html';
+}
+
+function handleAvatar(file){
+  if(!file) return;
+  $('avaMsg').innerHTML = 'Обработка...';
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = 100; canvas.height = 100;
+        var ctx = canvas.getContext('2d');
+        var size = Math.min(img.width, img.height);
+        var sx = Math.floor((img.width - size)/2);
+        var sy = Math.floor((img.height - size)/2);
+        ctx.fillStyle = '#d9e6f2'; ctx.fillRect(0,0,100,100);
+        ctx.drawImage(img, sx, sy, size, size, 0, 0, 100, 100);
+        var dataUrl = canvas.toDataURL('image/webp', 0.82);
+        if (!dataUrl || dataUrl.indexOf('data:image/webp') !== 0) {
+          // fallback png
+          dataUrl = canvas.toDataURL('image/png');
+        }
+        $('avaMsg').innerHTML = 'Загрузка...';
+        api('profile.php', 'action=avatar&avatar='+encodeURIComponent(dataUrl), function(err,d){
+          if(err||!d||!d.ok){ $('avaMsg').innerHTML='<span class="err">'+esc((d&&d.error)||err||'Ошибка')+'</span>'; return; }
+          $('avaMsg').innerHTML='<span class="ok">Аватар обновлён.</span>';
+          load();
+        });
+      } catch(e) {
+        $('avaMsg').innerHTML = '<span class="err">Ошибка обработки картинки.</span>';
+      }
+    };
+    img.onerror = function(){ $('avaMsg').innerHTML='<span class="err">Не удалось прочитать изображение.</span>'; };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById('avaFile').onchange = function(){ if(this.files && this.files[0]) handleAvatar(this.files[0]); };
+load();
+</script>
+</body>
+</html>

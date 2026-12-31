@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Личные сообщения — soap</title>
+<link rel="shortcut icon" href="assets/img/ii/r/favicon.ico" type="image/x-icon" />
+<link rel="stylesheet" type="text/css" href="assets/css/topbar.css" />
+<link rel="stylesheet" type="text/css" href="assets/css/page.css" />
+<style>
+.wrap{max-width:980px;margin:12px auto;padding:0 10px;font:13px Arial,Tahoma,sans-serif;color:#333;}
+.layout{display:flex;gap:12px;align-items:flex-start;}
+.left{width:280px;flex:0 0 280px;background:#f7fbff;border:1px solid #c9d8e8;}
+.right{flex:1;min-width:0;background:#fff;border:1px solid #c9d8e8;}
+.hd{padding:8px 10px;background:#e8f1fa;border-bottom:1px solid #c9d8e8;font-weight:bold;color:#00468c;}
+.in{padding:10px;}
+.dlg{padding:8px 10px;border-bottom:1px solid #e3eaf2;cursor:pointer;overflow:hidden;}
+.dlg:hover{background:#eef5fb;}
+.dlg .n{font-weight:bold;color:#00468c;}
+.dlg .p{font-size:11px;color:#666;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ava{width:32px;height:32px;border:1px solid #9bb8d3;background:#d9e6f2;object-fit:cover;float:left;margin-right:8px;}
+.msgs{height:420px;overflow:auto;padding:10px;background:#fcfdff;border-bottom:1px solid #e3eaf2;}
+.msg{margin:8px 0;max-width:85%;}
+.msg.me{margin-left:auto;text-align:right;}
+.bub{display:inline-block;padding:7px 9px;border:1px solid #d5e3f2;background:#f2f7fc;border-radius:4px;text-align:left;}
+.msg.me .bub{background:#e8f4ff;border-color:#bfd6ee;}
+.msg .meta{font-size:11px;color:#777;margin-bottom:2px;}
+.msg .txt{white-space:pre-wrap;word-wrap:break-word;}
+.compose{padding:10px;}
+.compose textarea{width:98%;height:70px;padding:6px;border:1px solid #9bb8d3;font:13px Arial;}
+.btn{padding:5px 12px;border:1px solid #6a8fb3;background:#e8f1fa;color:#00468c;cursor:pointer;font:12px Arial;}
+.hint{font-size:11px;color:#666;}
+.err{color:#c00;}
+a{color:#1b5ea8;}
+@media(max-width:800px){.layout{display:block;}.left{width:auto;flex:none;margin-bottom:12px;}.msgs{height:320px;}}
+</style>
+</head>
+<body>
+<script type="text/javascript" src="assets/js/topbar.js"></script>
+<div class="pg-header"><div class="pg-header-inner">
+  <a href="index.html" class="pg-logo"><img src="assets/img/logo.gif" alt="@ soap" /></a>
+  <div class="pg-nav"><a href="index.html">Главная</a><a href="chat.html">Чат</a><a href="dm.html" class="active">Личные сообщения</a><a href="profile.html">Мой профиль</a><a href="about.html">О компании</a></div>
+</div></div>
+<div class="pg-crumbs"><div class="pg-crumbs-inner"><a href="index.html">Главная</a> &raquo; <span>Личные сообщения</span></div></div>
+
+<div class="wrap">
+  <div id="status" class="hint">Загрузка…</div>
+  <div class="layout" id="layout" style="display:none;">
+    <div class="left">
+      <div class="hd">Диалоги</div>
+      <div id="inbox"><div class="in hint">Нет диалогов.</div></div>
+    </div>
+    <div class="right">
+      <div class="hd" id="threadTitle">Выберите диалог</div>
+      <div id="threadHead" class="in hint">Открой профиль пользователя и нажмите «Написать сообщение», или выбери диалог слева.</div>
+      <div class="msgs" id="msgs"></div>
+      <div class="compose">
+        <textarea id="msgText" placeholder="Напишите сообщение..."></textarea>
+        <div style="margin-top:6px;"><button class="btn" onclick="sendMsg();return false;">Отправить</button> <span id="sendMsg" class="hint"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function trim(s){ return String(s==null?'':s).replace(/^\s+|\s+$/g,''); }
+function fmtDate(ts){ if(!ts) return ''; var d=new Date(ts*1000); function p(n){return n<10?'0'+n:n;} return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function qs(name){ var m=(location.search||'').match(new RegExp('[?&]'+name+'=([^&]*)')); return m?decodeURIComponent(m[1].replace(/\+/g,' ')):''; }
+function api(url, body, cb){
+  var x; try{x=new XMLHttpRequest();}catch(e){cb('XHR error');return;}
+  x.open(body?'POST':'GET', url, true);
+  x.onreadystatechange=function(){ if(x.readyState!==4) return; var d=null; try{d=JSON.parse(x.responseText);}catch(e){} cb(null,d,x.status); };
+  if(body){ x.setRequestHeader('Content-Type','application/x-www-form-urlencoded'); x.send(body); } else x.send(null);
+}
+var WITH = qs('with') || '';
+var LAST = 0;
+var ME_LOCAL = '';
+
+function loadInbox(){
+  api('dm.php?action=inbox', null, function(err,d,status){
+    if(err||!d){ $('status').innerHTML='<span class="err">Ошибка.</span>'; return; }
+    if(!d.ok){
+      if(status===401||d.auth===false) $('status').innerHTML='Нужно <a href="login.html">войти</a> в аккаунт, чтобы пользоваться личными сообщениями.';
+      else $('status').innerHTML='<span class="err">'+esc(d.error||'Ошибка')+'</span>';
+      return;
+    }
+    $('status').style.display='none';
+    $('layout').style.display='flex';
+    var items=d.items||[];
+    if(!items.length){ $('inbox').innerHTML='<div class="in hint">Пока нет диалогов.</div>'; return; }
+    var html='';
+    for(var i=0;i<items.length;i++){
+      var it=items[i];
+      html += '<div class="dlg" onclick="openDlg(\''+esc(it.local||'')+'\')">' +
+        '<img class="ava" src="'+esc(it.avatar_url||('avatar.php?u='+encodeURIComponent(it.local||'_')))+'" onerror="this.onerror=null;this.src=\'avatar.php?u=_\';" alt="" />' +
+        '<div class="n">'+esc(it.nick||it.local||'')+'</div>' +
+        '<div class="p">'+esc((it.last_nick?it.last_nick+': ':'') + (it.last_text||''))+'</div>' +
+        '<div style="clear:both"></div></div>';
+    }
+    $('inbox').innerHTML = html;
+  });
+}
+
+function openDlg(local){
+  WITH = local;
+  LAST = 0;
+  $('msgs').innerHTML = '<div class="hint">Загрузка...</div>';
+  $('threadTitle').innerHTML = 'Диалог';
+  history.replaceState(null,'','dm.html?with='+encodeURIComponent(WITH));
+  loadThread(true);
+}
+
+function loadThread(full){
+  if(!WITH) return;
+  api('dm.php?action=thread&with='+encodeURIComponent(WITH)+'&since='+(full?0:LAST), null, function(err,d,status){
+    if(err||!d||!d.ok){
+      if(d && (status===401||d.auth===false)) $('status').innerHTML='Нужно <a href="login.html">войти</a>.';
+      else $('threadHead').innerHTML='<span class="err">'+esc((d&&d.error)||err||'Ошибка')+'</span>';
+      return;
+    }
+    var w=d.with||{};
+    ME_LOCAL = (d.me && d.me.local) || ME_LOCAL;
+    $('threadTitle').innerHTML = 'Диалог с ' + esc(w.nick||w.local||'');
+    $('threadHead').innerHTML = '<img class="ava" src="'+esc(w.avatar_url||('avatar.php?u='+encodeURIComponent(w.local||'_')))+'" onerror="this.onerror=null;this.src=\'avatar.php?u=_\';" alt="" />' +
+      '<b><a href="profile.html?u='+encodeURIComponent(w.local||'')+'">'+esc(w.nick||w.local||'')+'</a></b>' +
+      (w.birthday_today ? ' <span style="color:#8a5200;font-weight:bold;">🎂 день рождения!</span>' : '') +
+      '<div class="hint">'+esc(w.first_name||'')+' '+esc(w.last_name||'')+' ('+esc(w.local||'')+'@soap.mail)</div><div style="clear:both"></div>';
+    var msgs=d.messages||[];
+    if(full) $('msgs').innerHTML='';
+    for(var i=0;i<msgs.length;i++){
+      var m=msgs[i];
+      LAST = Math.max(LAST, Number(m.id||0));
+      var me = (String(m.from||'') === String(ME_LOCAL||''));
+      var div=document.createElement('div');
+      div.className='msg '+(me?'me':'they');
+      div.innerHTML='<div class="meta">'+esc(m.nick||m.from||'')+' • '+esc(fmtDate(m.t||0))+'</div><div class="bub"><div class="txt">'+esc(m.text||'')+'</div></div>';
+      $('msgs').appendChild(div);
+    }
+    if(full) $('msgs').scrollTop = $('msgs').scrollHeight;
+    else if(msgs.length) $('msgs').scrollTop = $('msgs').scrollHeight;
+  });
+}
+
+function sendMsg(){
+  var text = trim(($('msgText')||{}).value||'');
+  if(!WITH){ $('sendMsg').innerHTML='<span class="err">Выбери диалог.</span>'; return; }
+  if(!text){ $('sendMsg').innerHTML='<span class="err">Введите сообщение.</span>'; return; }
+  $('sendMsg').innerHTML='Отправка...';
+  api('dm.php', 'action=send&with='+encodeURIComponent(WITH)+'&text='+encodeURIComponent(text), function(err,d){
+    if(err||!d||!d.ok){ $('sendMsg').innerHTML='<span class="err">'+esc((d&&d.error)||err||'Ошибка')+'</span>'; return; }
+    $('msgText').value=''; $('sendMsg').innerHTML='';
+    loadThread(false);
+    loadInbox();
+  });
+}
+
+loadInbox();
+if (WITH) { $('status').style.display='none'; $('layout').style.display='flex'; loadThread(true); }
+setInterval(function(){ if(WITH) loadThread(false); }, 4000);
+setInterval(loadInbox, 15000);
+</script>
+</body>
+</html>

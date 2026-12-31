@@ -240,3 +240,82 @@ window.onerror = function (msg, url, line) {
   };
   window.soapTopRefresh();
 })();
+
+/* site notices + countdowns (admin-managed) */
+(function () {
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function pad(n){ n=Math.floor(Math.abs(n)); return (n<10?'0':'')+n; }
+  function fmtLeft(ms){
+    if (ms <= 0) return 'уже наступило';
+    var s=Math.floor(ms/1000), d=Math.floor(s/86400); s%=86400;
+    var h=Math.floor(s/3600); s%=3600; var m=Math.floor(s/60); s%=60;
+    var out=[]; if(d>0) out.push(d+' дн.'); out.push(pad(h)+':'+pad(m)+':'+pad(s));
+    return out.join(' ');
+  }
+  function render(meta){
+    var body = document.body || document.getElementsByTagName('body')[0];
+    if (!body) return;
+    if ($('soap-site-meta')) return;
+    var notices = (meta && meta.notices) || [];
+    var cds = (meta && meta.countdowns) || [];
+    if (!notices.length && !cds.length) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'soap-site-meta';
+    wrap.style.cssText = 'font:12px/1.4 Arial,Tahoma,sans-serif;position:relative;z-index:9998;';
+    var html = '';
+    for (var i=0;i<notices.length;i++){
+      var n=notices[i]||{}; var type=String(n.type||'info');
+      var bg='#fff8d8', bd='#e6d27a', col='#6a5600';
+      if(type==='warn'){ bg='#fff3cd'; bd='#e6c86a'; col='#7a5200'; }
+      if(type==='danger'){ bg='#ffe3e3'; bd='#f0b5b5'; col='#8a1f1f'; }
+      if(type==='ok'){ bg='#e8f7ea'; bd='#b9ddbF'; col='#1f6b2a'; bg='#e8f7ea'; bd='#b9ddbf'; }
+      html += '<div style="padding:7px 12px;border-bottom:1px solid '+bd+';background:'+bg+';color:'+col+';">'+
+        '<b style="margin-right:6px;">Внимание:</b><span>'+esc(n.text||'')+'</span></div>';
+    }
+    if (cds.length){
+      html += '<div style="padding:6px 12px;border-bottom:1px solid #c9d8e8;background:#eef5fb;color:#234;">';
+      for (var j=0;j<cds.length;j++){
+        var c=cds[j]||{};
+        html += '<span style="display:inline-block;margin:2px 14px 2px 0;white-space:nowrap;">' +
+          '<b>'+esc(c.title||'Отсчёт')+':</b> <span class="soap-cd" data-ts="'+esc(c.ts||0)+'" data-date="'+esc(c.date||'')+'"></span></span>';
+      }
+      html += '</div>';
+    }
+    wrap.innerHTML = html;
+    body.insertBefore(wrap, body.firstChild);
+    function tick(){
+      var els = wrap.getElementsByTagName('span');
+      for (var k=0;k<els.length;k++){
+        var e=els[k]; if (!e.className || e.className.indexOf('soap-cd')===-1) continue;
+        var ts = parseInt(e.getAttribute('data-ts')||'0',10);
+        if (!ts) {
+          var d = String(e.getAttribute('data-date')||'');
+          var m = d.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/);
+          if (m) ts = new Date(+m[1], +m[2]-1, +m[3], +(m[4]||0), +(m[5]||0), 0).getTime()/1000;
+        }
+        if (!ts) { e.innerHTML = ''; continue; }
+        var left = (ts*1000) - (new Date().getTime());
+        e.innerHTML = esc(fmtLeft(left));
+        e.style.color = left <= 0 ? '#888' : '#c00';
+        e.style.fontWeight = 'bold';
+      }
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+  function load(){
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', 'site_meta.php?action=get&_=' + (new Date().getTime()), true);
+      x.onreadystatechange = function(){
+        if (x.readyState !== 4 || x.status !== 200) return;
+        var d=null; try { d = JSON.parse(x.responseText); } catch(e){}
+        if (d && d.ok) render(d);
+      };
+      x.send(null);
+    } catch(e){}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
+  else load();
+})();

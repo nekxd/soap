@@ -54,6 +54,7 @@
       <a href="#" id="tab-accounts" onclick="return switchTab('accounts');">Аккаунты</a>
       <a href="#" id="tab-chat" onclick="return switchTab('chat');">Чат</a>
       <a href="#" id="tab-bans" onclick="return switchTab('bans');">Баны</a>
+      <a href="#" id="tab-meta" onclick="return switchTab('meta');">Внимания / отсчёты</a>
       <a href="#" id="tab-maintenance" onclick="return switchTab('maintenance');">Тех. перерыв</a>
     </div>
     <div id="adminContent"><div class="box"><div class="empty">Загрузка&hellip;</div></div></div>
@@ -63,7 +64,7 @@
 
 <script type="text/javascript">
 var ADMIN = null;
-var TAB = (window.location.hash === '#maintenance') ? 'maintenance' : 'overview';
+var TAB = (window.location.hash === '#maintenance') ? 'maintenance' : (window.location.hash === '#meta' ? 'meta' : 'overview');
 var CURRENT_ROOM = 'general';
 var XHR_SEQ = 0;
 
@@ -151,7 +152,7 @@ function resetAdmin() { showLogin('Сессия администратора и�
 
 function switchTab(tab) {
   TAB = tab;
-  var ids = ['overview', 'accounts', 'chat', 'bans', 'maintenance'];
+  var ids = ['overview', 'accounts', 'chat', 'bans', 'meta', 'maintenance'];
   for (var i = 0; i < ids.length; i++) {
     var el = $('tab-' + ids[i]); if (el) el.className = (ids[i] === tab) ? 'active' : '';
   }
@@ -164,10 +165,66 @@ function loadTab(tab) {
   else if (tab === 'accounts') loadAccounts();
   else if (tab === 'chat') loadChat();
   else if (tab === 'bans') loadBans();
+  else if (tab === 'meta') loadMeta();
   else if (tab === 'maintenance') loadMaintenance();
 }
 
 /* ---------- MAINTENANCE ---------- */
+
+function loadMeta() {
+  $('adminContent').innerHTML = '<div class="box"><div class="empty">Загрузка&hellip;</div></div>';
+  api('meta_get', {}, function (err, res) {
+    if (err) { showContentError(err); return; }
+    var meta = res.meta || {notices:[],countdowns:[]};
+    var notices = meta.notices || [];
+    var cds = meta.countdowns || [];
+    var html = '<div class="box"><h3>Объявления (внимание) вверху сайта</h3><div class="in">' +
+      '<p class="hint" style="margin-top:0;">Показываются на всех страницах сверху. Тип: info/warn/danger/ok.</p>' +
+      '<div style="margin:8px 0;"><input type="text" id="metaNoticeText" placeholder="Текст объявления" style="width:60%; max-width:420px;" maxlength="300" /> ' +
+      '<select id="metaNoticeType"><option value="info">info</option><option value="warn">warn</option><option value="danger">danger</option><option value="ok">ok</option></select> ' +
+      '<button type="button" class="btn" onclick="addNotice();">Добавить</button></div>';
+    if (!notices.length) html += '<div class="empty">Нет объявлений.</div>';
+    else {
+      html += '<table class="tbl"><tr><th>Текст</th><th>Тип</th><th>Дата</th><th></th></tr>';
+      for (var i=0;i<notices.length;i++){ var n=notices[i];
+        html += '<tr><td>'+esc(n.text||'')+'</td><td>'+esc(n.type||'')+'</td><td>'+esc(fmtDate(n.t||0))+'</td>' +
+          '<td><button type="button" class="btn small danger" onclick="delNotice('+Number(n.id||0)+')">Удалить</button></td></tr>';
+      }
+      html += '</table>';
+    }
+    html += '</div></div>';
+    html += '<div class="box"><h3>Отсчёты вверху сайта</h3><div class="in">' +
+      '<p class="hint" style="margin-top:0;">Показываются на всех страницах сверху. Дата в формате ГГГГ-ММ-ДД или ГГГГ-ММ-ДДTЧЧ:ММ.</p>' +
+      '<div style="margin:8px 0;"><input type="text" id="metaCdTitle" placeholder="Название (напр. Новый год)" style="width:35%; max-width:260px;" maxlength="120" /> ' +
+      '<input type="text" id="metaCdDate" placeholder="2027-01-01T00:00" style="width:25%; max-width:180px;" maxlength="30" /> ' +
+      '<button type="button" class="btn" onclick="addCountdown();">Добавить</button></div>';
+    if (!cds.length) html += '<div class="empty">Нет отсчётов.</div>';
+    else {
+      html += '<table class="tbl"><tr><th>Название</th><th>Дата</th><th></th></tr>';
+      for (var j=0;j<cds.length;j++){ var c=cds[j];
+        html += '<tr><td>'+esc(c.title||'')+'</td><td>'+esc(c.date||'')+'</td>' +
+          '<td><button type="button" class="btn small danger" onclick="delCountdown('+Number(c.id||0)+')">Удалить</button></td></tr>';
+      }
+      html += '</table>';
+    }
+    html += '</div></div>';
+    $('adminContent').innerHTML = html;
+  });
+}
+function addNotice(){
+  var text = trim(($('metaNoticeText')||{}).value||'');
+  var type = ($('metaNoticeType')||{}).value||'info';
+  if (!text) { alert('Введите текст'); return; }
+  api('notice_add', {text:text,type:type}, function(err){ if(err){ alert(err); return; } loadMeta(); });
+}
+function delNotice(id){ if (!confirm('Удалить объявление?')) return; api('notice_delete', {id:id}, function(err){ if(err){ alert(err); return; } loadMeta(); }); }
+function addCountdown(){
+  var title = trim(($('metaCdTitle')||{}).value||'');
+  var date = trim(($('metaCdDate')||{}).value||'');
+  if (!title || !date) { alert('Введите название и дату'); return; }
+  api('countdown_add', {title:title,date:date}, function(err){ if(err){ alert(err); return; } loadMeta(); });
+}
+function delCountdown(id){ if (!confirm('Удалить отсчёт?')) return; api('countdown_delete', {id:id}, function(err){ if(err){ alert(err); return; } loadMeta(); }); }
 function loadMaintenance() {
   api('maintenance_get', {}, function (err, res) {
     if (err) { $('adminContent').innerHTML = '<div class="box"><div class="empty">' + esc(err.message) + '</div></div>'; return; }

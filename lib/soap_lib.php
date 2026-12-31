@@ -140,7 +140,8 @@ function soap_accounts_read(): array { return soap_json_read(SOAP_ACCOUNTS_FILE,
 function soap_accounts_save(array $accounts): bool { return soap_json_write(SOAP_ACCOUNTS_FILE, $accounts); }
 function soap_public_account(array $acc): array {
     $email = (string)($acc['email'] ?? '');
-    return [
+    $avatarFile = (string)($acc['avatar'] ?? '');
+    $out = [
         'email' => $email,
         'local' => soap_local_part($email),
         'nick' => (string)($acc['nick'] ?? ''),
@@ -148,8 +149,72 @@ function soap_public_account(array $acc): array {
         'verified' => !empty($acc['verified']),
         'banned' => !empty($acc['banned']),
         'created' => (int)($acc['created'] ?? 0),
+        'first_name' => (string)($acc['first_name'] ?? ''),
+        'last_name' => (string)($acc['last_name'] ?? ''),
+        'birth_date' => (string)($acc['birth_date'] ?? ''),
+        'avatar' => $avatarFile,
+        'avatar_rev' => (int)($acc['avatar_rev'] ?? 0),
+    ];
+    $out['has_avatar'] = $avatarFile !== '';
+    $out['avatar_url'] = $out['has_avatar'] ? ('avatar.php?u=' . rawurlencode($out['local']) . '&rev=' . $out['avatar_rev']) : '';
+    $out['birthday_today'] = soap_is_birthday_today($out['birth_date']);
+    return $out;
+}
+
+function soap_profile_public(array $acc): array {
+    $p = soap_public_account($acc);
+    // public profile: no email, no admin flags except nick identity
+    return [
+        'local' => $p['local'],
+        'nick' => $p['nick'],
+        'first_name' => $p['first_name'],
+        'last_name' => $p['last_name'],
+        'birth_date' => $p['birth_date'],
+        'avatar_url' => $p['avatar_url'],
+        'has_avatar' => $p['has_avatar'],
+        'birthday_today' => $p['birthday_today'],
+        'created' => $p['created'],
     ];
 }
+
+function soap_is_birthday_today(string $birthDate): bool {
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $birthDate)) return false;
+    $parts = explode('-', $birthDate);
+    $now = getdate();
+    return ((int)$parts[1] === (int)$now['mon'] && (int)$parts[2] === (int)$now['mday']);
+}
+
+function soap_valid_birth_date(string $d): bool {
+    if ($d === '') return true;
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) return false;
+    $p = explode('-', $d);
+    $y = (int)$p[0]; $m = (int)$p[1]; $day = (int)$p[2];
+    if (!checkdate($m, $day, $y)) return false;
+    if ($y < 1900 || $y > (int)date('Y')) return false;
+    return true;
+}
+
+function soap_valid_name(string $s): bool {
+    if ($s === '') return true;
+    return (bool)preg_match('/^[\p{L}\p{N} _.\-]{1,30}$/u', $s);
+}
+
+function soap_avatar_dir(): string { return SOAP_DATA_DIR . '/avatars'; }
+function soap_avatar_path(string $local): string { return soap_avatar_dir() . '/' . preg_replace('/[^a-z0-9._-]/', '', $local) . '.webp'; }
+function soap_posts_dir(): string { return SOAP_DATA_DIR . '/posts'; }
+function soap_posts_file(string $local): string { return soap_posts_dir() . '/' . preg_replace('/[^a-z0-9._-]/', '', $local) . '.json'; }
+function soap_dm_dir(): string { return SOAP_DATA_DIR . '/dm'; }
+function soap_dm_key(string $a, string $b): string { $x = [soap_lower_nick($a), soap_lower_nick($b)]; sort($x, SORT_STRING); return $x[0] . '__' . $x[1]; }
+function soap_dm_file(string $a, string $b): string { return soap_dm_dir() . '/' . preg_replace('/[^a-z0-9._-]/', '_', soap_dm_key($a,$b)) . '.json'; }
+function soap_site_meta_file(): string { return SOAP_DATA_DIR . '/site_meta.json'; }
+function soap_site_meta_get(): array {
+    $m = soap_json_read(soap_site_meta_file(), []);
+    $notices = isset($m['notices']) && is_array($m['notices']) ? array_values($m['notices']) : [];
+    $countdowns = isset($m['countdowns']) && is_array($m['countdowns']) ? array_values($m['countdowns']) : [];
+    // filter expired/disabled for public view happens client-side too, but keep raw
+    return ['notices' => $notices, 'countdowns' => $countdowns];
+}
+function soap_site_meta_save(array $meta): bool { return soap_json_write(soap_site_meta_file(), $meta); }
 function soap_mail_preview(string $text, int $n = 110): string {
     $t = trim((string)preg_replace('/\s+/u', ' ', $text));
     $cut = false;
@@ -193,6 +258,10 @@ function soap_register_account(string $loginInput, string $password, string $nic
         'ban_reason' => '',
         'created' => time(),
         'chat_token' => '',
+        'first_name' => '',
+        'last_name' => '',
+        'birth_date' => '',
+        'avatar' => '',
     ];
     $nicks[$nickKey] = ['email' => $email, 'nick' => $nick, 'pending' => false, 't' => time()];
     if (!soap_accounts_save($accounts) || !soap_json_write(SOAP_NICKS_FILE, $nicks)) {
@@ -316,6 +385,10 @@ function soap_chat_register_start(string $emailInput, string $password, string $
             'ban_reason' => '',
             'created' => time(),
             'chat_token' => '',
+            'first_name' => '',
+            'last_name' => '',
+            'birth_date' => '',
+            'avatar' => '',
         ];
     }
     $owner = $nicks[$nickKey] ?? null;
@@ -482,4 +555,98 @@ function soap_req(string $name, string $default = ''): string {
     if (isset($_POST[$name]) && is_string($_POST[$name])) return $_POST[$name];
     if (isset($_GET[$name]) && is_string($_GET[$name])) return $_GET[$name];
     return $default;
+}
+
+function soap_account_by_local(string $local): ?array {
+    $local = strtolower(trim($local));
+    if (!soap_valid_local($local)) return null;
+    $email = $local . '@' . SOAP_MAIL_DOMAIN;
+    $accounts = soap_accounts_read();
+    $acc = $accounts[$email] ?? null;
+    return is_array($acc) ? $acc : null;
+}
+
+function soap_profile_update(string $email, array $in): array {
+    $email = soap_normalize_email($email);
+    if ($email === '') return ['ok'=>false,'error'=>'Неверный аккаунт'];
+    $first = soap_clean_line((string)($in['first_name'] ?? ''), 30);
+    $last = soap_clean_line((string)($in['last_name'] ?? ''), 30);
+    $nick = soap_clean_line((string)($in['nick'] ?? ''), 40);
+    $birth = trim((string)($in['birth_date'] ?? ''));
+    if (!soap_valid_name($first)) return ['ok'=>false,'error'=>'Имя: до 30 символов (буквы/цифры/пробел/._-)'];
+    if (!soap_valid_name($last)) return ['ok'=>false,'error'=>'Фамилия: до 30 символов (буквы/цифры/пробел/._-)'];
+    if (!soap_valid_nick($nick)) return ['ok'=>false,'error'=>'Ник: 2–20 символов (буквы, цифры, пробел, _ . -)'];
+    if (!soap_valid_birth_date($birth)) return ['ok'=>false,'error'=>'Дата рождения: формат ГГГГ-ММ-ДД'];
+    $nickKey = soap_lower_nick($nick);
+    $fp = soap_lock();
+    if (!$fp) return ['ok'=>false,'error'=>'Хранилище недоступно'];
+    $accounts = soap_accounts_read();
+    $nicks = soap_json_read(SOAP_NICKS_FILE, []);
+    $acc = $accounts[$email] ?? null;
+    if (!is_array($acc)) { soap_unlock($fp); return ['ok'=>false,'error'=>'Аккаунт не найден']; }
+    $owner = $nicks[$nickKey] ?? null;
+    if (is_array($owner) && strcasecmp((string)($owner['email'] ?? ''), $email) !== 0) {
+        soap_unlock($fp); return ['ok'=>false,'error'=>'Ник «'.$nick.'» уже занят'];
+    }
+    $oldNick = (string)($acc['nick'] ?? '');
+    if ($oldNick !== '' && soap_lower_nick($oldNick) !== $nickKey) {
+        $oldKey = soap_lower_nick($oldNick);
+        if (isset($nicks[$oldKey]) && strcasecmp((string)($nicks[$oldKey]['email'] ?? ''), $email) === 0) unset($nicks[$oldKey]);
+    }
+    $acc['first_name'] = $first;
+    $acc['last_name'] = $last;
+    $acc['nick'] = $nick;
+    $acc['birth_date'] = $birth;
+    $accounts[$email] = $acc;
+    $nicks[$nickKey] = ['email'=>$email,'nick'=>$nick,'pending'=>false,'t'=>time()];
+    $ok = soap_accounts_save($accounts) && soap_json_write(SOAP_NICKS_FILE, $nicks);
+    soap_unlock($fp);
+    if (!$ok) return ['ok'=>false,'error'=>'Не удалось сохранить профиль'];
+    return ['ok'=>true,'account'=>$acc];
+}
+
+function soap_avatar_save_dataurl(string $email, string $dataUrl): array {
+    $email = soap_normalize_email($email);
+    if ($email === '') return ['ok'=>false,'error'=>'Неверный аккаунт'];
+    if (!preg_match('/^data:(image\/(?:webp|png|jpeg));base64,([A-Za-z0-9+\/=\r\n]+)$/', $dataUrl, $m)) {
+        return ['ok'=>false,'error'=>'Нужна картинка (webp/png/jpeg)'];
+    }
+    $bin = base64_decode(str_replace(["\r","\n"], '', $m[2]), true);
+    if ($bin === false || $bin === '') return ['ok'=>false,'error'=>'Не удалось прочитать картинку'];
+    if (strlen($bin) > 200000) return ['ok'=>false,'error'=>'Картинка слишком большая (макс. 200 КБ)'];
+    // basic signature check
+    $isWebp = (substr($bin,0,4)==='RIFF' && substr($bin,8,4)==='WEBP');
+    $isPng = (substr($bin,0,8) === "\x89PNG\x0D\x0A\x1A\x0A");
+    $isJpg = (substr($bin,0,3) === "\xFF\xD8\xFF");
+    if (!$isWebp && !$isPng && !$isJpg) return ['ok'=>false,'error'=>'Неподдерживаемый формат картинки'];
+    $fp = soap_lock();
+    if (!$fp) return ['ok'=>false,'error'=>'Хранилище недоступно'];
+    $accounts = soap_accounts_read();
+    $acc = $accounts[$email] ?? null;
+    if (!is_array($acc)) { soap_unlock($fp); return ['ok'=>false,'error'=>'Аккаунт не найден']; }
+    $dir = soap_avatar_dir();
+    if (!is_dir($dir)) @mkdir($dir, 0775, true);
+    $local = soap_local_part($email);
+    $file = soap_avatar_path($local);
+    $ok = @file_put_contents($file, $bin, LOCK_EX) !== false;
+    if ($ok) {
+        @chmod($file, 0664);
+        $acc['avatar'] = $local . '.webp?rev=' . time();
+        // store canonical name without query in file field? keep query-less in account, add rev on output
+        $accounts[$email] = $acc;
+        // but we should store plain filename; rev handled by client. keep simple:
+        $accounts[$email]['avatar'] = $local . '.webp';
+        $accounts[$email]['avatar_rev'] = time();
+        soap_accounts_save($accounts);
+    }
+    soap_unlock($fp);
+    if (!$ok) return ['ok'=>false,'error'=>'Не удалось сохранить аватар'];
+    return ['ok'=>true,'avatar'=>$local.'.webp','avatar_rev'=>$accounts[$email]['avatar_rev']];
+}
+
+function soap_avatar_public_url(array $acc): string {
+    $a = (string)($acc['avatar'] ?? '');
+    if ($a === '') return '';
+    $rev = (int)($acc['avatar_rev'] ?? 0);
+    return 'avatar.php?u=' . rawurlencode(soap_local_part((string)($acc['email'] ?? ''))) . ($rev ? '&rev=' . $rev : '');
 }
