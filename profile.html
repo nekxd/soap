@@ -9,31 +9,46 @@
 <link rel="stylesheet" type="text/css" href="assets/css/topbar.css" />
 <link rel="stylesheet" type="text/css" href="assets/css/page.css" />
 <style>
-.prof-wrap{max-width:860px;margin:12px auto;padding:0 10px;font:13px Arial,Tahoma,sans-serif;color:#333;}
+.prof-wrap{max-width:900px;margin:12px auto;padding:0 10px;font:13px Arial,Tahoma,sans-serif;color:#333;}
 .prof-card{background:#f7fbff;border:1px solid #c9d8e8;padding:14px;overflow:hidden;}
 .prof-ava{float:left;width:100px;height:100px;border:1px solid #9bb8d3;background:#d9e6f2;margin:0 14px 10px 0;object-fit:cover;}
 .prof-name{font-size:20px;color:#00468c;margin:0 0 4px;}
 .prof-nick{color:#666;margin:0 0 8px;}
 .prof-meta{margin:6px 0;color:#444;}
+.prof-stats{margin:8px 0;color:#555;font-size:12px;}
+.prof-stats span{margin-right:14px;}
 .prof-bday{display:inline-block;background:#fff3cd;border:1px solid #e6c86a;color:#8a5200;padding:3px 8px;border-radius:3px;font-weight:bold;margin:6px 0;}
-.prof-actions a,.prof-actions button{margin-right:8px;}
+.prof-actions a,.prof-actions button{margin-right:8px;margin-bottom:6px;}
 .box2{background:#fff;border:1px solid #c9d8e8;margin-top:12px;}
 .box2 h3{margin:0;padding:8px 10px;background:#e8f1fa;border-bottom:1px solid #c9d8e8;font-size:14px;color:#00468c;}
 .box2 .in{padding:10px;}
 .field{margin:8px 0;}
 .field label{display:block;font-size:12px;color:#555;margin-bottom:3px;}
 .field input[type=text],.field input[type=date]{width:280px;max-width:95%;padding:5px;border:1px solid #9bb8d3;font:13px Arial;}
-.post{border-bottom:1px solid #e3eaf2;padding:8px 0;}
+.post{border-bottom:1px solid #e3eaf2;padding:10px 0;}
 .post:last-child{border-bottom:none;}
 .post .t{font-size:11px;color:#777;margin-bottom:4px;}
-.post .txt{white-space:pre-wrap;word-wrap:break-word;}
-.post .del{float:right;font-size:11px;}
+.post .txt{white-space:pre-wrap;word-wrap:break-word;margin:4px 0;}
+.post .acts{font-size:12px;margin-top:6px;color:#555;}
+.post .acts a{margin-right:10px;text-decoration:none;}
+.post .acts a:hover{text-decoration:underline;}
+.pinned{background:#fffdf2;border:1px solid #efe3a0;padding:8px;margin-bottom:4px;}
+.pin-badge{color:#a06a00;font-size:11px;font-weight:bold;margin-bottom:4px;}
+.comments{margin-top:8px;padding:8px 10px;background:#f7f9fc;border:1px solid #e5ecf3;}
+.comment{padding:5px 0;border-bottom:1px dotted #dbe5ef;}
+.comment:last-child{border-bottom:none;}
+.comment .ct{font-size:11px;color:#777;}
+.comment .cx{white-space:pre-wrap;word-wrap:break-word;}
 .hint{font-size:11px;color:#666;}
 .err{color:#c00;margin-top:6px;}
 .ok{color:#1f6b2a;margin-top:6px;}
-.btn{padding:5px 12px;border:1px solid #6a8fb3;background:#e8f1fa;color:#00468c;cursor:pointer;font:12px Arial;}
+.btn{padding:5px 12px;border:1px solid #6a8fb3;background:#e8f1fa;color:#00468c;cursor:pointer;font:12px Arial;display:inline-block;text-decoration:none;}
 .btn:hover{background:#dbeaf7;}
+.btn.gray{background:#f3f3f3;border-color:#bbb;color:#444;}
 .clear{clear:both;}
+.smiles{margin:6px 0;}
+.smiles span{cursor:pointer;display:inline-block;padding:2px 4px;font-size:16px;border:1px solid transparent;}
+.smiles span:hover{border-color:#c9d8e8;background:#f4f8fc;}
 @media(max-width:600px){.prof-ava{float:none;display:block;margin:0 0 10px 0;}.field input[type=text],.field input[type=date]{width:95%;}}
 </style>
 </head>
@@ -41,7 +56,7 @@
 <script type="text/javascript" src="assets/js/topbar.js"></script>
 <div class="pg-header"><div class="pg-header-inner">
   <a href="index.html" class="pg-logo"><img src="assets/img/logo.gif" alt="@ soap" /></a>
-  <div class="pg-nav"><a href="index.html">Главная</a><a href="search.html">Поиск</a><a href="chat.html">Чат</a><a href="dm.html">Личные сообщения</a><a href="profile.html" class="active">Профиль</a><a href="about.html">О компании</a></div>
+  <div class="pg-nav"><a href="index.html">Главная</a><a href="search.html">Поиск</a><a href="chat.html">Чат</a><a href="dm.html">Личные сообщения</a><a href="profile.html" class="active">Мой профиль</a><a href="about.html">О компании</a></div>
 </div></div>
 <div class="pg-crumbs"><div class="pg-crumbs-inner"><a href="index.html">Главная</a> &raquo; <span id="crumbName">Профиль</span></div></div>
 
@@ -54,6 +69,7 @@
     <div class="prof-nick" id="pNick"></div>
     <div id="pBday" class="prof-bday" style="display:none;">🎂 У пользователя сегодня день рождения!</div>
     <div class="prof-meta" id="pMeta"></div>
+    <div class="prof-stats" id="pStats"></div>
     <div class="prof-actions" id="pActions"></div>
     <div class="clear"></div>
   </div>
@@ -78,6 +94,7 @@
     <h3>Новый пост</h3>
     <div class="in">
       <textarea id="postText" style="width:98%;max-width:700px;height:80px;padding:6px;border:1px solid #9bb8d3;font:13px Arial;"></textarea>
+      <div class="smiles" id="postSmiles"></div>
       <div style="margin-top:6px;"><button class="btn" onclick="addPost();return false;">Опубликовать</button></div>
       <div id="postMsg" class="hint"></div>
     </div>
@@ -116,11 +133,23 @@ function api(url, body, cb){
   x.onreadystatechange=function(){ if(x.readyState!==4) return; var d=null; try{d=JSON.parse(x.responseText);}catch(e){} cb(null,d,x.status); };
   if(body){ x.setRequestHeader('Content-Type','application/x-www-form-urlencoded'); x.send(body); } else x.send(null);
 }
-var ME=null, PROFILE=null, IS_ME=false, ME_LOCAL='';
+var ME=null, PROFILE=null, IS_ME=false, ME_LOCAL='', FRIEND_STATUS='none', IS_FOLLOWING=false, CAN_POST=false;
+var SMILES = ['😀','😁','😂','🤣','😊','😍','😎','😡','😢','👍','👎','🔥','❤️','🎉','🤔','😴','👏','🙏','💯','😱'];
 
-var IS_FRIEND=false, CAN_POST=false;
-function render(profile, posts, isMe, isFriend, canPost){
-  PROFILE=profile; IS_ME=!!isMe; IS_FRIEND=!!isFriend; CAN_POST=!!canPost;
+function renderSmiles(targetId, boxId){
+  var box=$(boxId); if(!box) return;
+  var html='';
+  for (var i=0;i<SMILES.length;i++) html += '<span onclick="insertSmile(\''+targetId+'\',\''+SMILES[i]+'\')">'+SMILES[i]+'</span>';
+  box.innerHTML = html;
+}
+function insertSmile(targetId, s){
+  var t=$(targetId); if(!t) return;
+  t.value = (t.value||'') + s;
+  try{ t.focus(); }catch(e){}
+}
+
+function render(profile, posts, isMe, friendStatus, isFollowing, canPost, counts){
+  PROFILE=profile; IS_ME=!!isMe; FRIEND_STATUS=friendStatus||'none'; IS_FOLLOWING=!!isFollowing; CAN_POST=!!canPost;
   $('status').style.display='none';
   $('profileCard').style.display='block';
   var name = trim((profile.first_name||'')+' '+(profile.last_name||''));
@@ -135,20 +164,30 @@ function render(profile, posts, isMe, isFriend, canPost){
   if (profile.birth_date) meta.push('День рождения: ' + esc(fmtBirth(profile.birth_date)));
   if (profile.created) meta.push('На soap с ' + esc(fmtDate(profile.created)));
   $('pMeta').innerHTML = meta.join(' &nbsp;•&nbsp; ');
+  counts = counts || {};
+  $('pStats').innerHTML = '<span><b>'+Number(counts.friends_count||0)+'</b> друзей</span>' +
+    '<span><b>'+Number(counts.followers_count||0)+'</b> подписчиков</span>' +
+    '<span><b>'+Number(counts.following_count||0)+'</b> подписок</span>';
   $('pBday').style.display = profile.birthday_today ? 'inline-block' : 'none';
+
   var actions = '';
   if (!isMe) {
     actions += '<a class="btn" href="dm.html?with=' + encodeURIComponent(profile.local||'') + '">Написать в ЛС</a> ';
-    actions += '<a class="btn" href="#" id="friendBtn" onclick="toggleFriend();return false;">' + (IS_FRIEND ? 'Убрать из друзей' : 'Добавить в друзья') + '</a> ';
-    actions += '<a class="btn" href="#postBox" onclick="try{document.getElementById(\'postText\').focus();}catch(e){}">Написать на странице</a>';
+    actions += friendBtnHtml();
+    actions += followBtnHtml();
+    actions += '<a class="btn gray" href="#postBox" onclick="try{document.getElementById(\'postText\').focus();}catch(e){}">Написать на странице</a>';
   }
-  if (isMe) actions += '<a class="btn" href="dm.html">Мои сообщения</a> <a class="btn" href="login.html" onclick="logout();return false;">Выйти</a>';
+  if (isMe) {
+    actions += '<a class="btn" href="#editBox" onclick="document.getElementById(\'editBox\').scrollIntoView();return false;">Редактировать профиль</a> ';
+    actions += '<a class="btn gray" href="dm.html">Мои сообщения</a> ';
+    actions += '<a class="btn gray" href="login.html" onclick="logout();return false;">Выйти</a>';
+  }
   $('pActions').innerHTML = actions;
 
   $('editBox').style.display = isMe ? 'block' : 'none';
   $('postBox').style.display = (isMe || CAN_POST) ? 'block' : 'none';
   $('postsBox').style.display = 'block';
-  var ph = isMe ? 'Что нового?' : ('Написать на странице ' + (profile.nick||profile.local||'') + '...');
+  var ph = isMe ? 'Что нового?' : ('Написать на странице @' + (profile.nick||profile.local||'') + '...');
   $('postText').placeholder = ph;
   var ptitle = document.querySelector('#postBox h3');
   if (ptitle) ptitle.innerHTML = isMe ? 'Новый пост' : 'Написать на странице';
@@ -158,7 +197,18 @@ function render(profile, posts, isMe, isFriend, canPost){
     $('eNick').value = profile.nick || '';
     $('eBirth').value = profile.birth_date || '';
   }
+  renderSmiles('postText','postSmiles');
   renderPosts(posts||[]);
+}
+
+function friendBtnHtml(){
+  if (FRIEND_STATUS === 'friends') return '<a class="btn gray" href="#" id="friendBtn" onclick="friendAction(\'friend_remove\');return false;">Убрать из друзей</a> ';
+  if (FRIEND_STATUS === 'outgoing') return '<a class="btn gray" href="#" id="friendBtn" onclick="friendAction(\'friend_cancel\');return false;">Заявка отправлена (отменить)</a> ';
+  if (FRIEND_STATUS === 'incoming') return '<a class="btn" href="#" id="friendBtn" onclick="friendAction(\'friend_accept\');return false;">Принять заявку в друзья</a> <a class="btn gray" href="#" onclick="friendAction(\'friend_decline\');return false;">Отклонить</a> ';
+  return '<a class="btn" href="#" id="friendBtn" onclick="friendAction(\'friend_request\');return false;">Добавить в друзья</a> ';
+}
+function followBtnHtml(){
+  return '<a class="btn '+(IS_FOLLOWING?'gray':'')+'" href="#" id="followBtn" onclick="toggleFollow();return false;">'+(IS_FOLLOWING?'Отписаться':'Подписаться')+'</a> ';
 }
 
 function renderPosts(posts){
@@ -168,14 +218,51 @@ function renderPosts(posts){
     var p=posts[i];
     var author = p.author_nick || p.author || '';
     var authorLocal = p.author || '';
-    var canDel = IS_ME || (PROFILE && authorLocal && authorLocal === (ME_LOCAL||''));
+    var canDel = !!p.can_delete;
     var authorHtml = (author && PROFILE && authorLocal !== PROFILE.local) ? ('<a href="profile.html?u='+encodeURIComponent(authorLocal)+'">'+esc(author)+'</a> · ') : '';
-    html += '<div class="post">' +
-      (canDel ? '<a class="del" href="#" onclick="delPost('+Number(p.id||0)+');return false;">удалить</a>' : '') +
-      '<div class="t">'+authorHtml+esc(fmtDate(p.t||0))+'</div>' +
-      '<div class="txt">'+esc(p.text||'')+'</div></div>';
+    var likeLabel = (p.liked_by_me ? '♥ Нравится' : '♡ Нравится');
+    var pinLabel = p.pinned ? 'Открепить' : 'Закрепить';
+    html += '<div class="post'+(p.pinned?' pinned':'')+'" id="post-'+Number(p.id||0)+'">';
+    if (p.pinned) html += '<div class="pin-badge">📌 Закреплено</div>';
+    html += (canDel ? '<a class="del" href="#" style="float:right;font-size:11px;" onclick="delPost('+Number(p.id||0)+');return false;">удалить</a>' : '');
+    html += '<div class="t">'+authorHtml+esc(fmtDate(p.t||0))+'</div>';
+    html += '<div class="txt">'+esc(p.text||'')+'</div>';
+    html += '<div class="acts">';
+    html += '<a href="#" onclick="likePost('+Number(p.id||0)+');return false;">'+likeLabel+' ('+Number(p.likes_count||0)+')</a>';
+    html += '<a href="#" onclick="toggleComments('+Number(p.id||0)+');return false;">Комментарии ('+((p.comments||[]).length)+')</a>';
+    if (IS_ME && PROFILE && ME_LOCAL === PROFILE.local) html += '<a href="#" onclick="pinPost('+Number(p.id||0)+','+(p.pinned?'false':'true')+');return false;">'+pinLabel+'</a>';
+    html += '</div>';
+    html += renderCommentsBlock(PROFILE ? PROFILE.local : '', p);
+    html += '</div>';
   }
   $('postsList').innerHTML = html;
+}
+
+function renderCommentsBlock(ownerLocal, post){
+  var comments = post.comments || [];
+  var html = '<div class="comments" id="comments-'+Number(post.id||0)+'" style="display:none;">';
+  if (!comments.length) html += '<div class="hint">Комментариев пока нет.</div>';
+  for (var i=0;i<comments.length;i++){
+    var c=comments[i];
+    var canDel = (ME_LOCAL && (ME_LOCAL === ownerLocal || ME_LOCAL === c.author));
+    html += '<div class="comment">' +
+      (canDel ? '<a href="#" style="float:right;font-size:11px;" onclick="delComment('+Number(post.id||0)+','+Number(c.id||0)+');return false;">удалить</a>' : '') +
+      '<div class="ct"><a href="profile.html?u='+encodeURIComponent(c.author||'')+'">'+esc(c.author_nick||c.author||'')+'</a> · '+esc(fmtDate(c.t||0))+'</div>' +
+      '<div class="cx">'+esc(c.text||'')+'</div></div>';
+  }
+  html += '<div style="margin-top:8px;">' +
+    '<textarea id="comment-text-'+Number(post.id||0)+'" style="width:98%;max-width:520px;height:50px;padding:5px;border:1px solid #9bb8d3;font:12px Arial;" placeholder="Комментарий..."></textarea>' +
+    '<div class="smiles" id="comment-smiles-'+Number(post.id||0)+'"></div>' +
+    '<button class="btn" onclick="addComment('+Number(post.id||0)+');return false;">Отправить</button>' +
+    '</div></div>';
+  return html;
+}
+
+function toggleComments(id){
+  var el=$('comments-'+id); if(!el) return;
+  var show = el.style.display === 'none';
+  el.style.display = show ? 'block' : 'none';
+  if (show) renderSmiles('comment-text-'+id, 'comment-smiles-'+id);
 }
 
 function load(){
@@ -195,9 +282,9 @@ function load(){
       }
       return;
     }
-    ME = d.profile && d.is_me ? d.profile : ME;
-    if (d.is_me && d.profile) ME_LOCAL = d.profile.local || '';
-    render(d.profile, d.posts||[], d.is_me, d.is_friend, d.can_post);
+    if (d.me && d.me.local) ME_LOCAL = d.me.local;
+    if (d.is_me && d.profile) { ME = d.profile; ME_LOCAL = d.profile.local || ME_LOCAL; }
+    render(d.profile, d.posts||[], d.is_me, d.friend_status, d.is_following, d.can_post, d);
   });
 }
 
@@ -227,21 +314,46 @@ function delPost(id){
   var target = (PROFILE && PROFILE.local) ? PROFILE.local : '';
   api('profile.php', 'action=post_del&local='+encodeURIComponent(target)+'&id='+encodeURIComponent(id), function(err,d){ load(); });
 }
-function toggleFriend(){
-  if(!PROFILE) return;
-  var action = IS_FRIEND ? 'friend_remove' : 'friend_add';
-  api('profile.php', 'action='+action+'&local='+encodeURIComponent(PROFILE.local||''), function(err,d){
+function likePost(id){
+  var target = (PROFILE && PROFILE.local) ? PROFILE.local : '';
+  api('profile.php', 'action=post_like&local='+encodeURIComponent(target)+'&id='+encodeURIComponent(id), function(err,d){ if(err||!d||!d.ok){ if(d&&d.auth===false) alert('Нужно войти'); return; } load(); });
+}
+function pinPost(id, pinned){
+  var target = (PROFILE && PROFILE.local) ? PROFILE.local : '';
+  api('profile.php', 'action='+(pinned?'post_pin':'post_unpin')+'&local='+encodeURIComponent(target)+'&id='+encodeURIComponent(id), function(err,d){ load(); });
+}
+function addComment(postId){
+  var ta = $('comment-text-'+postId); if(!ta) return;
+  var text = trim(ta.value||''); if(!text) return;
+  var target = (PROFILE && PROFILE.local) ? PROFILE.local : '';
+  api('profile.php', 'action=comment_add&local='+encodeURIComponent(target)+'&post_id='+encodeURIComponent(postId)+'&text='+encodeURIComponent(text), function(err,d){
     if(err||!d||!d.ok){ alert((d&&d.error)||err||'Ошибка'); return; }
-    IS_FRIEND = !!d.is_friend;
-    var btn=$('friendBtn'); if(btn) btn.innerHTML = IS_FRIEND ? 'Убрать из друзей' : 'Добавить в друзья';
+    load();
   });
 }
-
+function delComment(postId, commentId){
+  if(!confirm('Удалить комментарий?')) return;
+  var target = (PROFILE && PROFILE.local) ? PROFILE.local : '';
+  api('profile.php', 'action=comment_del&local='+encodeURIComponent(target)+'&post_id='+encodeURIComponent(postId)+'&comment_id='+encodeURIComponent(commentId), function(err,d){ load(); });
+}
+function friendAction(action){
+  if(!PROFILE) return;
+  api('profile.php', 'action='+encodeURIComponent(action)+'&local='+encodeURIComponent(PROFILE.local||''), function(err,d){
+    if(err||!d||!d.ok){ alert((d&&d.error)||err||'Ошибка'); return; }
+    load();
+  });
+}
+function toggleFollow(){
+  if(!PROFILE) return;
+  var action = IS_FOLLOWING ? 'unfollow' : 'follow';
+  api('profile.php', 'action='+action+'&local='+encodeURIComponent(PROFILE.local||''), function(err,d){
+    if(err||!d||!d.ok){ alert((d&&d.error)||err||'Ошибка'); return; }
+    load();
+  });
+}
 function logout(){
-  // clear chat session too; site session is cookie-based, call admin logout? no, there's no public logout endpoint.
-  // simple: clear cookie via login page flow not available; just go to login.
   document.cookie = 'soap_sid=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
-  try{ localStorage.removeItem('chat_token'); localStorage.removeItem('chat_email'); localStorage.removeItem('chat_nick'); }catch(e){}
+  try{ localStorage.removeItem('chat_token'); localStorage.removeItem('chat_email'); localStorage.removeItem('chat_nick'); localStorage.removeItem('soap_chat_token'); localStorage.removeItem('soap_chat_email'); localStorage.removeItem('soap_chat_authnick'); }catch(e){}
   location.href='login.html';
 }
 
@@ -262,26 +374,20 @@ function handleAvatar(file){
         ctx.fillStyle = '#d9e6f2'; ctx.fillRect(0,0,100,100);
         ctx.drawImage(img, sx, sy, size, size, 0, 0, 100, 100);
         var dataUrl = canvas.toDataURL('image/webp', 0.82);
-        if (!dataUrl || dataUrl.indexOf('data:image/webp') !== 0) {
-          // fallback png
-          dataUrl = canvas.toDataURL('image/png');
-        }
+        if (!dataUrl || dataUrl.indexOf('data:image/webp') !== 0) { dataUrl = canvas.toDataURL('image/png'); }
         $('avaMsg').innerHTML = 'Загрузка...';
         api('profile.php', 'action=avatar&avatar='+encodeURIComponent(dataUrl), function(err,d){
           if(err||!d||!d.ok){ $('avaMsg').innerHTML='<span class="err">'+esc((d&&d.error)||err||'Ошибка')+'</span>'; return; }
           $('avaMsg').innerHTML='<span class="ok">Аватар обновлён.</span>';
           load();
         });
-      } catch(e) {
-        $('avaMsg').innerHTML = '<span class="err">Ошибка обработки картинки.</span>';
-      }
+      } catch(e) { $('avaMsg').innerHTML = '<span class="err">Ошибка обработки картинки.</span>'; }
     };
     img.onerror = function(){ $('avaMsg').innerHTML='<span class="err">Не удалось прочитать изображение.</span>'; };
     img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
 }
-
 document.getElementById('avaFile').onchange = function(){ if(this.files && this.files[0]) handleAvatar(this.files[0]); };
 load();
 </script>
